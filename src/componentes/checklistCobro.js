@@ -2,6 +2,7 @@
 // Alejandro debe marcar que ya separó cada parte de su plata. Esto es a
 // propósito más estricto que un simple botón: la idea es que la plata se
 // separe de verdad, no solo que la app lo asuma.
+import { ICONOS } from '../utilidades/iconos.js';
 import { totalEsencialesMensual } from '../datos/categorias.js';
 import { listarBolsillos } from '../datos/bolsillos.js';
 import { confirmarCobro } from '../datos/ciclos.js';
@@ -30,10 +31,10 @@ export async function abrirChecklistCobro() {
     <div class="panel-hoja">
       <div class="panel-hoja__cabecera">
         <h2>Págate primero</h2>
-        <button class="btn btn-fantasma" id="btn-cerrar-checklist" aria-label="Cerrar">✕</button>
+        <button class="btn-icono" id="btn-cerrar-checklist" aria-label="Cerrar">${ICONOS.cerrar}</button>
       </div>
 
-      <p class="texto-tenue" style="margin-bottom: 16px;">
+      <p class="texto-tenue" style="margin: 0 4px 16px; font-size: 14px;">
         Separa la plata de verdad (transferencias, sobres, lo que uses) y marca cada paso.
       </p>
 
@@ -41,9 +42,9 @@ export async function abrirChecklistCobro() {
         ${pasos
           .map(
             (paso) => `
-              <label class="tarjeta-oscura" style="display:flex; align-items:center; gap:12px; margin-bottom:8px; cursor:pointer;">
-                <input type="checkbox" data-paso="${paso.id}" style="width:20px; height:20px;" />
-                <span>${paso.texto}</span>
+              <label class="tarjeta" style="display:flex; align-items:center; gap:14px; margin-bottom:8px; cursor:pointer;">
+                <input type="checkbox" class="check" data-paso="${paso.id}" />
+                <span style="font-size: 15px;">${paso.texto}</span>
               </label>
             `
           )
@@ -55,7 +56,7 @@ export async function abrirChecklistCobro() {
         <input type="date" id="input-fecha-cobro" value="${hoyISO()}" />
       </div>
 
-      <button type="button" class="btn btn-claro btn-grande btn-bloque" id="btn-confirmar-cobro" disabled>
+      <button type="button" class="btn btn-principal btn-grande btn-bloque" id="btn-confirmar-cobro" disabled>
         Confirmar cobro
       </button>
     </div>

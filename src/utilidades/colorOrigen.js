@@ -4,12 +4,12 @@
 // confundan con los colores del semáforo (verde/naranja/rojo), que son de
 // alerta, no de identidad.
 const PALETA = [
-  '#61e5c4', // turquesa
-  '#61bee5', // celeste
-  '#6175e5', // azul-índigo
-  '#9661e5', // púrpura
-  '#df61e5', // magenta
-  '#e561a3', // rosa
+  '#14b8a6', // turquesa
+  '#0ea5e9', // celeste
+  '#4f46e5', // azul-índigo
+  '#8b5cf6', // púrpura
+  '#d946ef', // magenta
+  '#ec4899', // rosa
 ];
 
 /** Siempre da el mismo color para el mismo id (estable aunque cambie el orden). */

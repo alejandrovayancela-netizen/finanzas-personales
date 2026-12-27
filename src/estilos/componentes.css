@@ -1,10 +1,273 @@
 /*
-  Componentes reutilizables de la interfaz, siguiendo el sistema "Factory":
-  fondo negro, tarjetas claras como único elemento "brillante", radios
-  pequeños (3px botones, 10px tarjetas), sin sombras ni degradados.
+  Componentes reutilizables del sistema "Billetera":
+  - Panel negro arriba (.hero) con la cifra principal y botones con relieve.
+  - Cuerpo blanco con filas grises redondeadas (.tarjeta) y una fila negra
+    destacada (.tarjeta-negra).
+  - Barra de navegación negra flotante + botón redondo "+".
 */
 
-/* ---------- Botones ---------- */
+/* =========================================================
+   PANEL NEGRO SUPERIOR (hero)
+   ========================================================= */
+
+.hero {
+  position: relative;
+  background: linear-gradient(170deg, var(--color-negro) 0%, var(--color-negro) 45%, var(--color-negro-2) 100%);
+  color: var(--color-sobre-negro);
+  border-radius: 0 0 var(--radio-hero) var(--radio-hero);
+  padding: calc(var(--espacio-16) + env(safe-area-inset-top)) var(--espacio-24) var(--espacio-32);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Brillo muy sutil arriba, para que el negro no se vea plano */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 70%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), transparent);
+  pointer-events: none;
+}
+
+/* "Asa" pequeña al fondo del panel, como en la referencia */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateX(-50%);
+}
+
+.hero > * {
+  position: relative;
+}
+
+/* Fila de arriba: círculo izquierdo · título · círculo derecho */
+.hero__barra {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: var(--espacio-8);
+}
+
+.hero__titulo {
+  font-size: 16px;
+  color: var(--color-sobre-negro);
+  letter-spacing: -0.2px;
+}
+
+.circulo {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--borde-sobre-negro);
+  color: var(--color-sobre-negro);
+  text-decoration: none;
+  padding: 0;
+}
+.circulo:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.circulo--logo {
+  background: var(--color-sobre-negro);
+  color: var(--color-negro);
+  border: none;
+  font-family: var(--fuente-cifras);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.circulo svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Pastilla pequeña tipo "⌄ USD" */
+.hero__pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--espacio-24);
+  font-size: 13px;
+  color: var(--color-sobre-negro-tenue);
+}
+
+.hero__etiqueta {
+  margin-top: var(--espacio-16);
+  font-size: 15px;
+  color: var(--color-sobre-negro-tenue);
+}
+
+.hero__cifra {
+  margin-top: 4px;
+  font-family: var(--fuente-cifras);
+  font-size: 46px;
+  font-weight: 300;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.hero__cifra .moneda {
+  font-size: 0.72em;
+  margin-right: 4px;
+  vertical-align: 0.12em;
+}
+
+.hero__cifra .decimales {
+  color: var(--color-sobre-negro-tenue);
+}
+
+.hero__sub {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-sobre-negro-tenue);
+}
+
+/* Botones con relieve sobre el panel negro */
+.hero__acciones {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: var(--espacio-32);
+}
+
+.btn-relieve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid var(--borde-sobre-negro);
+  background: linear-gradient(180deg, #2b2b2b 0%, #141414 100%);
+  box-shadow: var(--sombra-relieve);
+  color: var(--color-sobre-negro);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-relieve svg {
+  width: 20px;
+  height: 20px;
+}
+.btn-relieve:active {
+  background: linear-gradient(180deg, #222 0%, #101010 100%);
+}
+
+.btn-relieve--circulo {
+  width: 56px;
+  padding: 0;
+}
+
+.btn-relieve .separador {
+  width: 1px;
+  height: 18px;
+  background: var(--borde-sobre-negro);
+}
+
+/* Fila de datos pequeños tipo "**** **** 2030" */
+.hero__datos {
+  display: flex;
+  justify-content: center;
+  gap: var(--espacio-24);
+  margin-top: var(--espacio-24);
+  font-size: 13px;
+  color: var(--color-sobre-negro-tenue);
+}
+
+.hero__datos strong {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--color-sobre-negro);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tarjetas cuadradas con borde fino sobre el negro */
+.hero__cuadros {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: var(--espacio-24);
+}
+
+.cuadro {
+  flex: 1;
+  max-width: 150px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--borde-sobre-negro);
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+  color: var(--color-sobre-negro);
+  text-decoration: none;
+}
+.cuadro__etiqueta {
+  font-size: 12px;
+  color: var(--color-sobre-negro-tenue);
+}
+.cuadro__valor {
+  margin-top: 2px;
+  font-family: var(--fuente-cifras);
+  font-size: 18px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__enlace {
+  display: inline-block;
+  margin-top: var(--espacio-24);
+  font-size: 14px;
+  color: var(--color-sobre-negro-tenue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* =========================================================
+   TÍTULOS DE SECCIÓN (en el cuerpo blanco)
+   ========================================================= */
+
+.seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: var(--espacio-32) 0 12px;
+  padding: 0 4px;
+}
+.seccion:first-child {
+  margin-top: 0;
+}
+.seccion__titulo {
+  font-size: 17px;
+  letter-spacing: -0.2px;
+}
+.seccion__enlace {
+  font-size: 14px;
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* =========================================================
+   BOTONES (en el cuerpo blanco)
+   ========================================================= */
 
 .btn {
   display: inline-flex;
@@ -13,126 +276,301 @@
   gap: var(--espacio-8);
   border: none;
   border-radius: var(--radio-boton);
-  padding: 0 var(--espacio-16);
+  padding: 0 20px;
   height: 48px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   white-space: nowrap;
+  text-decoration: none;
+}
+.btn svg {
+  width: 18px;
+  height: 18px;
 }
 
-.btn-oscuro {
-  background-color: var(--color-superficie);
-  color: var(--color-hueso);
+/* Botón principal: negro */
+.btn-principal {
+  background-color: var(--color-negro);
+  color: #fff;
 }
-.btn-oscuro:active {
-  background-color: #2a2725;
-}
-
-.btn-claro {
-  background-color: var(--color-tiza);
-  color: var(--color-canvas);
-}
-.btn-claro:active {
-  background-color: var(--color-hueso);
+.btn-principal:active {
+  background-color: #2a2a2a;
 }
 
+/* Botón secundario: gris */
+.btn-secundario {
+  background-color: var(--color-fila);
+  color: var(--color-texto);
+}
+.btn-secundario:active {
+  background-color: var(--color-fila-activa);
+}
+
+/* Botón con borde fino */
 .btn-fantasma {
   background: transparent;
-  color: var(--color-hueso);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-boton);
+  color: var(--color-texto);
+  border: 1px solid #dcdcdc;
 }
 .btn-fantasma:active {
-  color: var(--color-tiza);
-  border-color: var(--color-tiza);
+  background-color: var(--color-fila);
 }
 
 .btn-peligro {
-  background-color: transparent;
+  background-color: var(--color-rojo-fondo);
   color: var(--color-rojo);
-  border: 1px solid var(--color-rojo);
 }
 
 .btn-grande {
-  width: 100%;
   height: 56px;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .btn-bloque {
   width: 100%;
 }
 
+.btn-chico {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* Botón redondo (ícono solo) */
+.btn-icono {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--color-fila);
+  color: var(--color-texto);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-icono svg {
+  width: 18px;
+  height: 18px;
+}
+.btn-icono:active {
+  background: var(--color-fila-activa);
+}
+.tarjeta-negra .btn-icono {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
 .btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
-/* Botón flotante de registro rápido: el más usado de toda la app */
-.fab-registro {
+/* =========================================================
+   BARRA INFERIOR: navegación flotante + botón "+"
+   ========================================================= */
+
+.barra-inferior {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  z-index: 40;
-  width: 64px;
-  height: 64px;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--espacio-16) + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none; /* solo los botones reciben toques, no el espacio entre ellos */
+}
+
+.nav-inferior {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  background-color: rgba(11, 11, 11, 0.92);
   border-radius: 999px;
-  background-color: var(--color-tiza);
-  color: var(--color-canvas);
-  font-size: 32px;
-  line-height: 1;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--sombra-flotante);
+}
+
+.nav-inferior__item {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #8d8d8d;
+  text-decoration: none;
+  transition: background-color 0.2s var(--curva), color 0.2s var(--curva);
+}
+
+.nav-inferior__item svg {
+  width: 21px;
+  height: 21px;
+}
+
+.nav-inferior__item.activo {
+  background: linear-gradient(180deg, #3a3a3a, #1f1f1f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.fab-registro {
+  pointer-events: auto;
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background-color: var(--color-negro);
+  color: #fff;
   border: none;
-  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--sombra-flotante);
+}
+.fab-registro svg {
+  width: 24px;
+  height: 24px;
 }
 
-/* ---------- Tarjetas ---------- */
+/* =========================================================
+   TARJETAS / FILAS
+   ========================================================= */
 
-.tarjeta-clara {
-  background-color: var(--color-hueso);
-  color: var(--color-canvas);
+/* Fila gris redondeada: el elemento base del cuerpo blanco */
+.tarjeta {
+  background-color: var(--color-fila);
   border-radius: var(--radio-tarjeta);
-  padding: var(--espacio-24);
+  padding: var(--espacio-16) 18px;
 }
 
-.tarjeta-oscura {
-  background: transparent;
-  border: 1px solid var(--color-superficie);
+.tarjeta + .tarjeta,
+.tarjeta-negra + .tarjeta,
+.tarjeta + .tarjeta-negra {
+  margin-top: 10px;
+}
+
+/* Fila negra destacada (la primera de una lista, o un aviso importante) */
+.tarjeta-negra {
+  background: linear-gradient(170deg, var(--color-negro), var(--color-negro-2));
+  color: var(--color-sobre-negro);
   border-radius: var(--radio-tarjeta);
-  padding: var(--espacio-16);
+  padding: var(--espacio-16) 18px;
+}
+.tarjeta-negra .texto-tenue,
+.tarjeta-negra .eyebrow {
+  color: var(--color-sobre-negro-tenue);
 }
 
-.tarjeta-oscura + .tarjeta-oscura {
-  margin-top: var(--espacio-16);
+/* Movimiento (gasto) en una lista: avatar · texto · monto */
+.movimiento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 12px;
+}
+.movimiento__texto {
+  flex: 1;
+  min-width: 0;
+}
+.movimiento__titulo {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.movimiento__detalle {
+  font-size: 13px;
+  color: var(--color-texto-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tarjeta-negra .movimiento__detalle {
+  color: var(--color-sobre-negro-tenue);
+}
+.movimiento__monto {
+  font-family: var(--fuente-cifras);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* ---------- Textos de cifras ---------- */
+/* Círculo con la inicial de la categoría, en su color de identidad */
+.avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 500;
+  color: #fff;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-identidad, #888) 70%, #fff), var(--color-identidad, #888) 65%);
+}
+
+/* Encabezado de una tarjeta: nombre a la izquierda, insignia a la derecha */
+.tarjeta__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tarjeta__cifras {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarjeta__nota {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-texto-tenue);
+}
+
+/* =========================================================
+   CIFRAS
+   ========================================================= */
 
 .cifra-grande {
-  font-size: 44px;
-  font-weight: 400;
-  letter-spacing: -1.1px;
+  font-family: var(--fuente-cifras);
+  font-size: 40px;
+  font-weight: 300;
+  letter-spacing: -1.2px;
   line-height: 1.12;
+  font-variant-numeric: tabular-nums;
 }
 
 .cifra-media {
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
+  font-family: var(--fuente-cifras);
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Insignia de semáforo ---------- */
+/* =========================================================
+   INSIGNIA DE SEMÁFORO
+   ========================================================= */
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--fuente-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: -0.2px;
-  padding: 4px 8px;
-  border-radius: var(--radio-boton);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .badge::before {
@@ -145,36 +583,48 @@
 
 .badge-verde {
   color: var(--color-verde);
-  background-color: rgba(160, 202, 146, 0.12);
+  background-color: var(--color-verde-fondo);
 }
 .badge-amarillo {
   color: var(--color-naranja);
-  background-color: rgba(238, 96, 24, 0.12);
+  background-color: var(--color-naranja-fondo);
 }
 .badge-rojo {
   color: var(--color-rojo);
-  background-color: rgba(229, 72, 77, 0.14);
+  background-color: var(--color-rojo-fondo);
 }
 .badge-gris {
   color: var(--color-texto-suave);
-  background-color: rgba(184, 179, 176, 0.1);
+  background-color: #e4e4e4;
+}
+.badge-sin-punto::before {
+  display: none;
 }
 
-/* ---------- Barra de progreso ---------- */
+/* =========================================================
+   BARRA DE PROGRESO
+   ========================================================= */
 
 .barra-progreso {
   width: 100%;
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background-color: var(--color-medio);
+  background-color: var(--color-pista);
   overflow: hidden;
+  margin-top: 10px;
+}
+.tarjeta .barra-progreso {
+  background-color: #e0e0e0;
+}
+.tarjeta-negra .barra-progreso {
+  background-color: rgba(255, 255, 255, 0.14);
 }
 
 .barra-progreso__relleno {
   height: 100%;
   border-radius: 999px;
   background-color: var(--color-verde);
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease;
+  transition: width 0.6s var(--curva), background-color 0.2s ease;
 }
 .barra-progreso__relleno.es-amarillo {
   background-color: var(--color-naranja);
@@ -182,20 +632,27 @@
 .barra-progreso__relleno.es-rojo {
   background-color: var(--color-rojo);
 }
+.barra-progreso__relleno.es-negro {
+  background-color: var(--color-negro);
+}
+.tarjeta-negra .barra-progreso__relleno.es-negro {
+  background-color: #fff;
+}
 
-/* ---------- Formularios ---------- */
+/* =========================================================
+   FORMULARIOS
+   ========================================================= */
 
 .campo {
   margin-bottom: var(--espacio-16);
 }
 
-.campo label {
+.campo > label {
   display: block;
-  font-family: var(--fuente-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  color: var(--color-texto-suave);
+  font-size: 13px;
+  color: var(--color-texto-tenue);
   margin-bottom: 6px;
+  padding-left: 4px;
 }
 
 .campo input[type='text'],
@@ -203,24 +660,41 @@
 .campo input[type='date'],
 .campo select {
   width: 100%;
-  height: 48px;
+  height: 52px;
   padding: 0 var(--espacio-16);
-  background-color: var(--color-superficie);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-boton);
-  color: var(--color-hueso);
+  background-color: var(--color-fila);
+  border: 1px solid transparent;
+  border-radius: var(--radio-campo);
+  color: var(--color-texto);
   font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.campo select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' viewBox='0 0 12 8'%3E%3Cpath stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
 }
 
 .campo input:focus,
 .campo select:focus {
   outline: none;
-  border-color: var(--color-tiza);
+  background-color: #fff;
+  border-color: var(--color-negro);
+}
+
+.campo input::placeholder {
+  color: #a5a5a5;
 }
 
 .campo-radios {
   display: flex;
-  gap: var(--espacio-8);
+  gap: 6px;
+  padding: 4px;
+  background: var(--color-fila);
+  border-radius: var(--radio-boton);
 }
 
 .campo-radios label {
@@ -229,172 +703,196 @@
   align-items: center;
   justify-content: center;
   height: 44px;
-  border: 1px solid var(--color-borde);
   border-radius: var(--radio-boton);
   font-size: 14px;
-  text-transform: none;
   margin: 0;
   cursor: pointer;
+  color: var(--color-texto-suave);
+  transition: background-color 0.2s var(--curva), color 0.2s var(--curva);
 }
 
 .campo-radios input {
   display: none;
 }
 
-.campo-radios input:checked + span {
-  color: var(--color-canvas);
-}
-
 .campo-radios label:has(input:checked) {
-  background-color: var(--color-tiza);
-  color: var(--color-canvas);
-  border-color: var(--color-tiza);
+  background-color: var(--color-negro);
+  color: #fff;
 }
 
-/* ---------- Navegación inferior: pastilla flotante ---------- */
-/* A pedido explícito, se aparta del look plano de Factory: flota separada
-   de los bordes, semitransparente con desenfoque (glass), como una barra
-   de herramientas de iOS. */
-
-.nav-inferior {
-  position: fixed;
-  left: var(--espacio-16);
-  right: var(--espacio-16);
-  bottom: calc(var(--espacio-16) + env(safe-area-inset-bottom));
-  z-index: 30;
-  display: flex;
-  justify-content: space-around;
-  background-color: rgba(29, 26, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+/* Casilla de verificación redonda (checklist de cobro) */
+.check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  margin: 0;
   border-radius: 999px;
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border: 1.5px solid #c8c8c8;
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s var(--curva), border-color 0.15s var(--curva);
+}
+.check::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+  opacity: 0;
+}
+.check:checked {
+  background: var(--color-negro);
+  border-color: var(--color-negro);
+}
+.check:checked::after {
+  opacity: 1;
 }
 
-.nav-inferior__item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  color: var(--color-texto-tenue);
-  font-family: var(--fuente-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-.nav-inferior__item.activo {
-  color: var(--color-hueso);
-}
-
-.nav-inferior__icono {
-  font-size: 18px;
-  line-height: 1;
-}
-
-/* ---------- Teclado numérico del registro rápido ---------- */
+/* =========================================================
+   REGISTRO RÁPIDO: monto y teclado
+   ========================================================= */
 
 .monto-mostrado {
   text-align: center;
-  font-size: 48px;
+  font-family: var(--fuente-cifras);
+  font-size: 52px;
+  font-weight: 300;
   letter-spacing: -1.5px;
-  padding: var(--espacio-24) 0;
+  padding: var(--espacio-16) 0 var(--espacio-24);
+  font-variant-numeric: tabular-nums;
 }
 
 .teclado-numerico {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background-color: var(--color-borde);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-tarjeta);
-  overflow: hidden;
+  gap: 10px;
 }
 
 .teclado-numerico button {
-  background-color: var(--color-canvas);
-  color: var(--color-hueso);
+  background-color: var(--color-fila);
+  color: var(--color-texto);
   border: none;
-  height: 56px;
-  font-size: 22px;
+  height: 58px;
+  border-radius: 20px;
+  font-family: var(--fuente-cifras);
+  font-size: 24px;
+  font-weight: 300;
 }
 
 .teclado-numerico button:active {
-  background-color: var(--color-superficie);
+  background-color: var(--color-fila-activa);
 }
 
-/* ---------- Selector de categoría en el registro rápido ---------- */
+/* =========================================================
+   SELECTOR DE CATEGORÍA (registro rápido)
+   ========================================================= */
 
 .selector-categorias {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--espacio-8);
+  gap: 8px;
 }
 
 .chip-categoria {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: var(--espacio-16);
-  background-color: var(--color-superficie);
-  border: 1px solid color-mix(in srgb, var(--color-identidad, var(--color-borde)) 35%, var(--color-borde));
-  border-radius: var(--radio-tarjeta);
-  color: var(--color-hueso);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 10px;
+  background-color: var(--color-fila);
+  border: none;
+  border-radius: 18px;
+  color: var(--color-texto);
   text-align: left;
+  min-width: 0;
+}
+
+.chip-categoria .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+}
+
+.chip-categoria__textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .chip-categoria.activo {
-  border-color: var(--color-tiza);
-  background-color: #26221f;
+  background: var(--color-negro);
+  color: #fff;
 }
 
 .chip-categoria__nombre {
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chip-categoria__saldo {
-  font-family: var(--fuente-mono);
   font-size: 12px;
   color: var(--color-texto-tenue);
+  font-variant-numeric: tabular-nums;
+}
+.chip-categoria.activo .chip-categoria__saldo {
+  color: var(--color-sobre-negro-tenue);
 }
 
-/* ---------- Panel modal (hoja inferior) ---------- */
+/* =========================================================
+   PANEL MODAL (hoja que sube desde abajo)
+   ========================================================= */
 
 .panel-fondo {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  /* Alto explícito en vez de "inset:0": así el panel sigue de verdad el
-     tamaño real de la pantalla (incluyendo cuando aparece el teclado),
-     en vez de quedarse con la medida de antes y dar un salto. */
+  /* Alto explícito en vez de "inset:0": así el panel sigue el tamaño real
+     de la pantalla (incluyendo cuando aparece el teclado). */
   height: 100dvh;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   z-index: 50;
   display: flex;
   align-items: flex-end;
-  animation: entrada-fondo 0.18s ease-out;
+  justify-content: center;
+  animation: entrada-fondo 0.2s ease-out;
 }
 
 .panel-hoja {
+  position: relative;
   width: 100%;
-  min-width: 0; /* evita que el contenido de adentro lo estire más ancho que la pantalla */
+  max-width: 480px;
+  min-width: 0;
   overflow-x: hidden;
   max-height: 92dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background-color: var(--color-canvas);
-  border-top: 1px solid var(--color-borde);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
   border-radius: var(--radio-panel) var(--radio-panel) 0 0;
-  padding: var(--espacio-24) var(--espacio-16) calc(var(--espacio-32) + env(safe-area-inset-bottom));
-  animation: entrada-hoja 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 28px var(--espacio-16) calc(var(--espacio-32) + env(safe-area-inset-bottom));
+  animation: entrada-hoja 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Asa arriba del panel */
+.panel-hoja::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d9d9d9;
+  transform: translateX(-50%);
 }
 
 @keyframes entrada-fondo {
@@ -408,7 +906,7 @@
 
 @keyframes entrada-hoja {
   from {
-    transform: translateY(28px);
+    transform: translateY(40px);
     opacity: 0.4;
   }
   to {
@@ -421,41 +919,62 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--espacio-24);
+  margin-bottom: var(--espacio-16);
+  padding-left: 4px;
 }
 
-/* ---------- Selector de vista (Semana / Mes) ---------- */
+/* =========================================================
+   SELECTOR SEGMENTADO (Semana / Mes)
+   ========================================================= */
 
 .segmentado {
   display: flex;
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-boton);
-  overflow: hidden;
+  padding: 4px;
+  gap: 4px;
+  background: var(--color-fila);
+  border-radius: 999px;
 }
 
 .segmentado button {
   flex: 1;
   background: transparent;
-  color: var(--color-texto-tenue);
+  color: var(--color-texto-suave);
   border: none;
   height: 40px;
+  border-radius: 999px;
   font-size: 14px;
 }
 
 .segmentado button.activo {
-  background-color: var(--color-hueso);
-  color: var(--color-canvas);
+  background-color: var(--color-negro);
+  color: #fff;
 }
 
-/* ---------- Gráfico "dumbbell": mes anterior vs. este mes ---------- */
+/* Versión para usar dentro del panel negro */
+.hero .segmentado {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borde-sobre-negro);
+  margin-top: var(--espacio-24);
+}
+.hero .segmentado button {
+  color: var(--color-sobre-negro-tenue);
+}
+.hero .segmentado button.activo {
+  background: var(--color-sobre-negro);
+  color: var(--color-negro);
+}
+
+/* =========================================================
+   GRÁFICO "DUMBBELL": mes anterior vs. este mes
+   ========================================================= */
 
 .dumbbell-leyenda {
   display: flex;
   gap: 16px;
-  font-family: var(--fuente-mono);
-  font-size: 12px;
-  color: var(--color-texto-suave);
+  font-size: 13px;
+  color: var(--color-texto-tenue);
   margin-bottom: 12px;
+  padding-left: 4px;
 }
 
 .dumbbell-leyenda span {
@@ -471,6 +990,13 @@
   display: inline-block;
 }
 
+.punto--anterior {
+  background: #b9b9b9;
+}
+.punto--actual {
+  background: var(--color-negro);
+}
+
 .dumbbell-track {
   position: relative;
   height: 20px;
@@ -484,7 +1010,7 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: var(--color-borde);
+  background: #dadada;
   transform: translateY(-50%);
 }
 
@@ -499,25 +1025,26 @@
 .dumbbell-punto {
   position: absolute;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 999px;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 2px var(--color-canvas);
+  box-shadow: 0 0 0 2px var(--color-fila);
 }
 
 .dumbbell-punto--anterior {
-  background: var(--color-warm-granite);
+  background: #b9b9b9;
 }
 
 .dumbbell-punto--actual {
-  background: var(--color-bone);
+  background: var(--color-negro);
 }
 
-/* ---------- Color de identidad por categoría/bolsillo ---------- */
-/* Cada categoría/bolsillo tiene su propio color (como en un dashboard de
-   salud), para reconocerlas de un vistazo. Se pasa por variable CSS
-   (--color-identidad) en línea, elemento por elemento. */
+/* =========================================================
+   COLOR DE IDENTIDAD POR CATEGORÍA/BOLSILLO
+   ========================================================= */
+/* Cada categoría/bolsillo tiene su propio color, para reconocerlas de un
+   vistazo. Se pasa por variable CSS (--color-identidad) en línea. */
 
 .punto-identidad {
   width: 10px;
@@ -525,20 +1052,23 @@
   border-radius: 999px;
   background-color: var(--color-identidad, var(--color-texto-tenue));
   flex-shrink: 0;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--color-identidad, transparent) 70%, transparent);
 }
 
 .nombre-con-color {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-size: 15px;
+  min-width: 0;
 }
 
 .barra-progreso__relleno.es-identidad {
   background-color: var(--color-identidad, var(--color-verde));
 }
 
-/* ---------- Aviso flotante (confirmación de "se guardó") ---------- */
+/* =========================================================
+   AVISO FLOTANTE ("se guardó")
+   ========================================================= */
 
 .aviso-flotante {
   position: fixed;
@@ -549,16 +1079,15 @@
   opacity: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
+  gap: 10px;
+  padding: 12px 20px;
   border-radius: 999px;
-  background-color: rgba(29, 26, 24, 0.92);
-  border: 1px solid var(--color-verde);
-  color: var(--color-hueso);
+  background-color: #fff;
+  color: var(--color-texto);
   font-size: 14px;
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--sombra-flotante);
+  transition: opacity 0.2s var(--curva), transform 0.2s var(--curva);
   pointer-events: none;
 }
 
@@ -576,35 +1105,55 @@
   transform: translate(-50%, 0);
 }
 
-/* ---------- Alertas ---------- */
+/* =========================================================
+   ALERTAS
+   ========================================================= */
 
 .alerta {
   border-radius: var(--radio-tarjeta);
-  padding: var(--espacio-16);
-  margin-bottom: var(--espacio-16);
-  border: 1px solid transparent;
+  padding: var(--espacio-16) 18px;
+  margin-bottom: 10px;
   font-size: 14px;
+  color: var(--color-texto-suave);
 }
 
 .alerta-amarilla {
-  background-color: rgba(238, 96, 24, 0.1);
-  border-color: rgba(238, 96, 24, 0.4);
-  color: var(--color-hueso);
+  background-color: var(--color-naranja-fondo);
+}
+.alerta-amarilla .alerta__titulo {
+  color: var(--color-naranja);
 }
 
 .alerta-roja {
-  background-color: rgba(229, 72, 77, 0.12);
-  border-color: rgba(229, 72, 77, 0.5);
-  color: var(--color-hueso);
+  background-color: var(--color-rojo-fondo);
+}
+.alerta-roja .alerta__titulo {
+  color: var(--color-rojo);
 }
 
 .alerta-info {
-  background-color: rgba(184, 179, 176, 0.08);
-  border-color: var(--color-borde);
-  color: var(--color-hueso);
+  background-color: var(--color-fila);
 }
 
 .alerta__titulo {
+  font-size: 15px;
   font-weight: 500;
+  color: var(--color-texto);
   margin-bottom: 4px;
+}
+
+/* Lista vertical de botones */
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Botón blanco (para usar dentro de una tarjeta negra) */
+.btn-blanco {
+  background-color: #fff;
+  color: var(--color-negro);
+}
+.btn-blanco:active {
+  background-color: #e8e8e8;
 }

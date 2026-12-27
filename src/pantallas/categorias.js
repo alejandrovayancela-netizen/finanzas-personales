@@ -9,6 +9,8 @@ import {
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { refrescar } from '../router.js';
 import { colorParaOrigen } from '../utilidades/colorOrigen.js';
+import { barraHero, cifraHero } from '../componentes/cabecera.js';
+import { ICONOS } from '../utilidades/iconos.js';
 
 let contenedorActual = null;
 
@@ -17,18 +19,28 @@ export async function renderCategorias(contenedor) {
   const categorias = await listarCategorias();
   const totalMensual = categorias.reduce((s, c) => s + c.monto, 0);
 
+  const fijas = categorias.filter((c) => c.tipo === 'fija').length;
+  const variables = categorias.length - fijas;
+
   contenedor.innerHTML = `
     <div class="pantalla">
-      <p class="eyebrow">Categorías esenciales</p>
-      <p class="cifra-media" style="margin-top: 8px;">${formatearMoneda(totalMensual)} / mes</p>
+      <header class="hero">
+        ${barraHero({ titulo: 'Categorías' })}
+        <p class="hero__etiqueta" style="margin-top: 32px;">Esenciales al mes</p>
+        ${cifraHero(totalMensual)}
+        <p class="hero__sub">${fijas} fija${fijas === 1 ? '' : 's'} · ${variables} variable${variables === 1 ? '' : 's'}</p>
+        <div class="hero__acciones">
+          <button class="btn-relieve" id="btn-nueva-categoria">${ICONOS.mas}Nueva categoría</button>
+        </div>
+      </header>
 
-      <div style="margin-top: 24px;">
-        ${categorias.map(filaCategoria).join('') || '<p class="texto-tenue">Todavía no tienes categorías.</p>'}
+      <div class="cuerpo">
+        <div class="seccion">
+          <h3 class="seccion__titulo">Tus categorías</h3>
+          <span class="texto-tenue" style="font-size: 13px;">Toca una para editarla</span>
+        </div>
+        ${categorias.map(filaCategoria).join('') || '<div class="tarjeta texto-tenue">Todavía no tienes categorías.</div>'}
       </div>
-
-      <button class="btn btn-fantasma btn-bloque" id="btn-nueva-categoria" style="margin-top: 16px;">
-        + Nueva categoría
-      </button>
     </div>
   `;
 
@@ -43,15 +55,13 @@ export async function renderCategorias(contenedor) {
 
 function filaCategoria(categoria) {
   return `
-    <div class="tarjeta-oscura" style="--color-identidad: ${colorParaOrigen(categoria.id)};">
-      <div style="display:flex; justify-content:space-between; align-items:baseline;">
-        <span class="nombre-con-color"><span class="punto-identidad"></span>${categoria.nombre}</span>
-        <span class="eyebrow">${categoria.tipo === 'fija' ? 'Fija' : 'Variable'}</span>
+    <div class="tarjeta movimiento" data-editar="${categoria.id}" style="cursor:pointer; --color-identidad: ${colorParaOrigen(categoria.id)};">
+      <span class="avatar">${categoria.nombre.trim().charAt(0).toUpperCase()}</span>
+      <div class="movimiento__texto">
+        <p class="movimiento__titulo">${categoria.nombre}</p>
+        <p class="movimiento__detalle">${categoria.tipo === 'fija' ? 'Fija · pago único' : 'Variable · por semana'}</p>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 8px;">
-        <span class="cifra-media">${formatearMoneda(categoria.monto)}</span>
-        <button class="btn btn-fantasma" data-editar="${categoria.id}">Editar</button>
-      </div>
+      <span class="movimiento__monto">${formatearMoneda(categoria.monto)}</span>
     </div>
   `;
 }
@@ -64,7 +74,7 @@ function abrirFormulario(categoriaExistente) {
     <div class="panel-hoja">
       <div class="panel-hoja__cabecera">
         <h2>${esEdicion ? 'Editar categoría' : 'Nueva categoría'}</h2>
-        <button class="btn btn-fantasma" id="btn-cerrar-form" aria-label="Cerrar">✕</button>
+        <button class="btn-icono" id="btn-cerrar-form" aria-label="Cerrar">${ICONOS.cerrar}</button>
       </div>
 
       <form id="form-categoria">
@@ -92,7 +102,7 @@ function abrirFormulario(categoriaExistente) {
           </div>
         </div>
 
-        <button type="submit" class="btn btn-claro btn-grande btn-bloque">Guardar</button>
+        <button type="submit" class="btn btn-principal btn-grande btn-bloque">Guardar</button>
         ${
           esEdicion
             ? `<button type="button" class="btn btn-peligro btn-bloque" id="btn-borrar-categoria" style="margin-top: 12px;">Borrar categoría</button>`

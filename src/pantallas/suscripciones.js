@@ -5,31 +5,38 @@ import { listarCategorias, borrarCategoria } from '../datos/categorias.js';
 import { obtenerConfiguracion, guardarConfiguracion } from '../datos/configuracion.js';
 import { obtenerInfoCiclo } from '../logica/motorPresupuesto.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
+import { colorParaOrigen } from '../utilidades/colorOrigen.js';
+import { barraHero, circuloVolver, cifraHero } from '../componentes/cabecera.js';
 
 export async function renderSuscripciones(contenedor) {
-  const [categorias, config, infoCiclo] = await Promise.all([
+  const [categorias, , infoCiclo] = await Promise.all([
     listarCategorias(),
     obtenerConfiguracion(),
     obtenerInfoCiclo(),
   ]);
 
   const fijas = categorias.filter((c) => c.tipo === 'fija');
+  const totalFijas = fijas.reduce((s, c) => s + c.monto, 0);
 
   contenedor.innerHTML = `
     <div class="pantalla">
-      <p class="eyebrow">Revisión de suscripciones</p>
-      <p class="texto-tenue" style="margin-top: 8px; font-size: 14px;">
-        Por cada gasto fijo: ¿lo usaste este mes? ¿te ayuda a ganar dinero o a mejorar? Si la
-        respuesta es no, bórralo de una vez.
-      </p>
+      <header class="hero">
+        ${barraHero({ titulo: 'Suscripciones', izquierda: circuloVolver('#/resumen') })}
+        <p class="hero__etiqueta" style="margin-top: 32px;">Pagas en fijos cada mes</p>
+        ${cifraHero(totalFijas)}
+        <p class="hero__sub" style="max-width: 300px; margin: 6px auto 0;">
+          ¿Lo usaste este mes? ¿Te ayuda a ganar dinero o a mejorar? Si no, bórralo de una vez.
+        </p>
+      </header>
 
-      <div style="margin-top: 20px;">
-        ${fijas.map(tarjetaSuscripcion).join('') || '<p class="texto-tenue">No tienes categorías fijas todavía.</p>'}
+      <div class="cuerpo">
+        <div class="seccion"><h3 class="seccion__titulo">Tus gastos fijos</h3></div>
+        ${fijas.map(tarjetaSuscripcion).join('') || '<div class="tarjeta texto-tenue">No tienes categorías fijas todavía.</div>'}
+
+        <button class="btn btn-principal btn-grande btn-bloque" id="btn-terminar-revision" style="margin-top: 24px;">
+          Ya revisé todo esto
+        </button>
       </div>
-
-      <button class="btn btn-oscuro btn-grande btn-bloque" id="btn-terminar-revision" style="margin-top: 16px;">
-        Ya revisé todo esto
-      </button>
     </div>
   `;
 
@@ -40,7 +47,7 @@ export async function renderSuscripciones(contenedor) {
       const confirmado = window.confirm(`¿Borrar "${categoria.nombre}"? Esto cancela el seguimiento de este gasto fijo en la app.`);
       if (!confirmado) return;
       await borrarCategoria(id);
-      boton.closest('.tarjeta-oscura').remove();
+      boton.closest('.tarjeta').remove();
     });
   });
 
@@ -54,13 +61,16 @@ export async function renderSuscripciones(contenedor) {
 
 function tarjetaSuscripcion(categoria) {
   return `
-    <div class="tarjeta-oscura">
-      <div style="display:flex; justify-content:space-between;">
-        <span>${categoria.nombre}</span>
-        <span style="font-family: var(--fuente-mono);">${formatearMoneda(categoria.monto)} / mes</span>
+    <div class="tarjeta" style="--color-identidad: ${colorParaOrigen(categoria.id)};">
+      <div class="movimiento" style="padding: 0;">
+        <span class="avatar">${categoria.nombre.trim().charAt(0).toUpperCase()}</span>
+        <div class="movimiento__texto">
+          <p class="movimiento__titulo">${categoria.nombre}</p>
+          <p class="movimiento__detalle">¿La sigues usando y te conviene?</p>
+        </div>
+        <span class="movimiento__monto">${formatearMoneda(categoria.monto)}</span>
       </div>
-      <p class="texto-tenue" style="margin-top: 8px; font-size: 13px;">¿La sigues usando y te conviene pagarla?</p>
-      <button class="btn btn-peligro btn-bloque" data-borrar-suscripcion="${categoria.id}" style="margin-top: 12px;">
+      <button class="btn btn-peligro btn-chico btn-bloque" data-borrar-suscripcion="${categoria.id}" style="margin-top: 12px;">
         No, cancelar / borrar esta
       </button>
     </div>

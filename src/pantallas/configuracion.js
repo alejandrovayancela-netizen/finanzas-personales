@@ -12,6 +12,7 @@ import { mostrarConfirmacion } from '../componentes/confirmacion.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { refrescar } from '../router.js';
+import { barraHero, cifraHero } from '../componentes/cabecera.js';
 
 export async function renderConfiguracion(contenedor) {
   const [config, bolsillos, esenciales, enModoSeguimiento] = await Promise.all([
@@ -27,85 +28,102 @@ export async function renderConfiguracion(contenedor) {
 
   contenedor.innerHTML = `
     <div class="pantalla">
-      <p class="eyebrow">Ajustes</p>
-
-      <form id="form-ajustes">
-        <h3 style="margin-top: 24px; margin-bottom: 12px; font-size: 16px;">Ingreso y cobro</h3>
-        <div class="campo">
-          <label>Ingreso mensual</label>
-          <input type="number" id="campo-ingreso" min="0" step="0.01" value="${config.ingresoMensual}" />
-        </div>
-        <div class="campo">
-          <label>Día de cobro esperado (1-31)</label>
-          <input type="number" id="campo-dia-cobro" min="1" max="31" value="${config.diaCobroEsperado}" />
-        </div>
-
-        <h3 style="margin-top: 24px; margin-bottom: 12px; font-size: 16px;">Reparto: págate primero</h3>
-        <div class="tarjeta-oscura" style="margin-bottom: 16px;">
-          <div style="display:flex; justify-content:space-between;">
-            <span>Esenciales (suma de tus categorías)</span>
-            <span>${formatearMoneda(esenciales)}</span>
+      <header class="hero">
+        ${barraHero({ titulo: 'Ajustes' })}
+        <p class="hero__etiqueta" style="margin-top: 32px;">Ingreso mensual</p>
+        ${cifraHero(config.ingresoMensual)}
+        <p class="hero__sub">Cobras alrededor del día ${config.diaCobroEsperado}</p>
+        <div class="hero__cuadros">
+          <div class="cuadro">
+            <p class="cuadro__etiqueta">Repartido</p>
+            <p class="cuadro__valor">${formatearMoneda(totalRepartido)}</p>
+          </div>
+          <div class="cuadro" style="${sinAsignar < 0 ? 'border-color: var(--color-rojo);' : ''}">
+            <p class="cuadro__etiqueta">${sinAsignar < 0 ? 'Te pasaste por' : 'Sin asignar'}</p>
+            <p class="cuadro__valor">${formatearMoneda(Math.abs(sinAsignar))}</p>
           </div>
         </div>
+      </header>
 
-        ${bolsillos
-          .map(
-            (b) => `
-              <div class="campo">
-                <label>${b.nombre}</label>
-                <input type="number" min="0" step="0.01" data-bolsillo="${b.id}" value="${b.monto}" />
-              </div>
+      <div class="cuerpo">
+        <form id="form-ajustes">
+          <div class="seccion"><h3 class="seccion__titulo">Ingreso y cobro</h3></div>
+          <div class="campo">
+            <label>Ingreso mensual</label>
+            <input type="number" id="campo-ingreso" min="0" step="0.01" value="${config.ingresoMensual}" />
+          </div>
+          <div class="campo">
+            <label>Día de cobro esperado (1-31)</label>
+            <input type="number" id="campo-dia-cobro" min="1" max="31" value="${config.diaCobroEsperado}" />
+          </div>
+
+          <div class="seccion"><h3 class="seccion__titulo">Reparto: págate primero</h3></div>
+          <div class="tarjeta" style="margin-bottom: 16px;">
+            <div class="tarjeta__cabecera">
+              <span>Esenciales <span class="texto-tenue">(tus categorías)</span></span>
+              <span style="font-variant-numeric: tabular-nums;">${formatearMoneda(esenciales)}</span>
+            </div>
+          </div>
+
+          ${bolsillos
+            .map(
+              (b) => `
+                <div class="campo">
+                  <label>${b.nombre}</label>
+                  <input type="number" min="0" step="0.01" data-bolsillo="${b.id}" value="${b.monto}" />
+                </div>
+              `
+            )
+            .join('')}
+
+          <div class="${sinAsignar < 0 ? 'alerta alerta-roja' : 'tarjeta'}">
+            <div class="tarjeta__cabecera">
+              <span>${sinAsignar < 0 ? 'Te pasaste del ingreso por' : 'Sin asignar'}</span>
+              <span style="font-variant-numeric: tabular-nums;">${formatearMoneda(Math.abs(sinAsignar))}</span>
+            </div>
+          </div>
+
+          <div class="seccion"><h3 class="seccion__titulo">Gastos hormiga</h3></div>
+          <div class="campo">
+            <label>Considerar "gasto hormiga" si es menor a</label>
+            <input type="number" id="campo-umbral-hormiga" min="0" step="0.01" value="${config.umbralHormiga}" />
+          </div>
+
+          <button type="submit" class="btn btn-principal btn-grande btn-bloque" style="margin-top: 8px;">
+            Guardar cambios
+          </button>
+        </form>
+
+        ${
+          !enModoSeguimiento
+            ? `
+              <div class="seccion"><h3 class="seccion__titulo">Ciclo de pago</h3></div>
+              <button class="btn btn-secundario btn-bloque" id="btn-confirmar-nuevo-cobro" style="white-space: normal; height: auto; min-height: 48px; padding: 12px 20px;">
+                ¿Te pagaron antes de lo esperado? Confirmar nuevo cobro
+              </button>
             `
-          )
-          .join('')}
+            : ''
+        }
 
-        <div class="tarjeta-oscura" style="border-color: ${sinAsignar < 0 ? 'var(--color-rojo)' : 'var(--color-borde)'};">
-          <div style="display:flex; justify-content:space-between;">
-            <span>${sinAsignar < 0 ? 'Te pasaste del ingreso por' : 'Sin asignar'}</span>
-            <span>${formatearMoneda(Math.abs(sinAsignar))}</span>
-          </div>
+        <div class="seccion"><h3 class="seccion__titulo">Respaldo de tus datos</h3></div>
+        <p class="texto-tenue" style="font-size: 13px; margin: 0 4px 12px;">
+          Todo vive solo en este dispositivo. Descarga un respaldo de vez en cuando, sobre todo
+          antes de cambiar de celular o borrar el navegador.
+        </p>
+        <div class="pila">
+          <button class="btn btn-secundario btn-bloque" id="btn-descargar-respaldo">Descargar respaldo completo (JSON)</button>
+          <button class="btn btn-secundario btn-bloque" id="btn-restaurar-respaldo">Restaurar desde un respaldo</button>
+          <input type="file" id="input-restaurar" accept="application/json" class="oculto" />
+          <button class="btn btn-secundario btn-bloque" id="btn-exportar-csv">Exportar historial a Excel (CSV)</button>
         </div>
 
-        <h3 style="margin-top: 24px; margin-bottom: 12px; font-size: 16px;">Gastos hormiga</h3>
-        <div class="campo">
-          <label>Considerar "gasto hormiga" si es menor a</label>
-          <input type="number" id="campo-umbral-hormiga" min="0" step="0.01" value="${config.umbralHormiga}" />
-        </div>
-
-        <button type="submit" class="btn btn-claro btn-grande btn-bloque" style="margin-top: 16px;">
-          Guardar cambios
-        </button>
-      </form>
-
-      ${
-        !enModoSeguimiento
-          ? `
-            <h3 style="margin-top: 32px; margin-bottom: 12px; font-size: 16px;">Ciclo de pago</h3>
-            <button class="btn btn-fantasma btn-bloque" id="btn-confirmar-nuevo-cobro">
-              ¿Te pagaron antes de lo esperado? Confirmar nuevo cobro
-            </button>
-          `
-          : ''
-      }
-
-      <h3 style="margin-top: 32px; margin-bottom: 12px; font-size: 16px;">Respaldo de tus datos</h3>
-      <p class="texto-tenue" style="font-size: 13px; margin-bottom: 12px;">
-        Todo vive solo en este dispositivo. Descarga un respaldo de vez en cuando, sobre todo
-        antes de cambiar de celular o borrar el navegador.
-      </p>
-      <div style="display:flex; flex-direction: column; gap: 8px;">
-        <button class="btn btn-fantasma btn-bloque" id="btn-descargar-respaldo">Descargar respaldo completo (JSON)</button>
-        <button class="btn btn-fantasma btn-bloque" id="btn-restaurar-respaldo">Restaurar desde un respaldo</button>
-        <input type="file" id="input-restaurar" accept="application/json" class="oculto" />
-        <button class="btn btn-fantasma btn-bloque" id="btn-exportar-csv">Exportar historial a Excel (CSV)</button>
+        <div class="seccion"><h3 class="seccion__titulo">Zona de peligro</h3></div>
+        <p class="texto-tenue" style="font-size: 13px; margin: 0 4px 12px;">
+          ¿Estuviste probando la app y quieres borrar todo para empezar de cero? Esto borra
+          gastos, ciclos y metas, y deja las categorías como al instalar la app.
+        </p>
+        <button class="btn btn-peligro btn-bloque" id="btn-reiniciar-todo">Borrar todos mis datos y empezar de cero</button>
       </div>
-
-      <h3 style="margin-top: 32px; margin-bottom: 12px; font-size: 16px;">Zona de peligro</h3>
-      <p class="texto-tenue" style="font-size: 13px; margin-bottom: 12px;">
-        ¿Estuviste probando la app y quieres borrar todo para empezar de cero? Esto borra
-        gastos, ciclos y metas, y deja las categorías como al instalar la app.
-      </p>
-      <button class="btn btn-peligro btn-bloque" id="btn-reiniciar-todo">Borrar todos mis datos y empezar de cero</button>
     </div>
   `;
 

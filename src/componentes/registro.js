@@ -1,6 +1,7 @@
 // Panel de "Registro rápido": el corazón de la app.
 // Flujo pensado para una sola mano: escribir el monto con el teclado,
 // tocar una categoría, y guardar. La nota es opcional.
+import { ICONOS } from '../utilidades/iconos.js';
 import { calcularResumenOrigenes } from '../logica/resumenPeriodo.js';
 import { simularEstadoConNuevoGasto } from '../logica/motorPresupuesto.js';
 import { crearTransaccion } from '../datos/transacciones.js';
@@ -40,7 +41,7 @@ export async function abrirRegistroRapido() {
     <div class="panel-hoja">
       <div class="panel-hoja__cabecera">
         <h2>Registrar gasto</h2>
-        <button class="btn btn-fantasma" id="btn-cerrar-registro" aria-label="Cerrar">✕</button>
+        <button class="btn-icono" id="btn-cerrar-registro" aria-label="Cerrar">${ICONOS.cerrar}</button>
       </div>
 
       <div class="monto-mostrado" id="monto-mostrado">${textoMontoVisible()}</div>
@@ -65,14 +66,17 @@ export async function abrirRegistroRapido() {
                   data-id="${origen.id}"
                   data-nombre="${origen.nombre}"
                 >
-                  <span class="chip-categoria__nombre nombre-con-color"><span class="punto-identidad"></span>${origen.nombre}</span>
-                  <span class="chip-categoria__saldo">${formatearMoneda(origen.gastado)} / ${formatearMoneda(origen.monto)}</span>
+                  <span class="avatar">${origen.nombre.trim().charAt(0).toUpperCase()}</span>
+                  <span class="chip-categoria__textos">
+                    <span class="chip-categoria__nombre">${origen.nombre}</span>
+                    <span class="chip-categoria__saldo">${formatearMoneda(origen.gastado)} / ${formatearMoneda(origen.monto)}</span>
+                  </span>
                 </button>
               `
             )
             .join('')}
         </div>
-        <button type="button" class="btn btn-fantasma btn-bloque" id="btn-retirar-ahorro" style="margin-top: 8px;">
+        <button type="button" class="btn btn-fantasma btn-chico btn-bloque" id="btn-retirar-ahorro" style="margin-top: 8px;">
           Retirar de tu Ahorro (necesita confirmación)
         </button>
       </div>
@@ -87,7 +91,7 @@ export async function abrirRegistroRapido() {
         <input type="date" id="input-fecha" max="${hoyISO()}" value="${hoyISO()}" />
       </div>
 
-      <button type="button" class="btn btn-claro btn-grande btn-bloque" id="btn-guardar-gasto" disabled>
+      <button type="button" class="btn btn-principal btn-grande btn-bloque" id="btn-guardar-gasto" disabled>
         Guardar
       </button>
     </div>

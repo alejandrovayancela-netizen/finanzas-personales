@@ -12,7 +12,7 @@ export function mostrarConfirmacion({ titulo, mensaje, claseAlerta = 'alerta-inf
           <p>${mensaje}</p>
         </div>
         <div style="display:flex; flex-direction: column; gap: 8px;">
-          <button class="btn btn-claro btn-grande btn-bloque" id="btn-confirmar">${textoConfirmar}</button>
+          <button class="btn btn-principal btn-grande btn-bloque" id="btn-confirmar">${textoConfirmar}</button>
           <button class="btn btn-fantasma btn-bloque" id="btn-cancelar">${textoCancelar}</button>
         </div>
       </div>

@@ -1,31 +1,36 @@
 // Pantalla de Metas de ahorro: el Fondo de Emergencia siempre va primero
 // (se calcula solo, como 1 mes de tus esenciales actuales), y debajo tus
-// metas personalizadas en el orden en que se van a financiar.
+// metas personalizadas en el orden en que se van a financiar. La meta que
+// se está llenando ahora mismo va destacada en negro.
 import { obtenerMetasConProgreso } from '../logica/motorMetas.js';
 import { crearMeta, editarMeta, borrarMeta, moverMeta } from '../datos/metas.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { formatearFechaLarga } from '../utilidades/fechas.js';
 import { refrescar } from '../router.js';
+import { barraHero, cifraHero } from '../componentes/cabecera.js';
+import { ICONOS } from '../utilidades/iconos.js';
 
 export async function renderMetas(contenedor) {
   const metas = await obtenerMetasConProgreso();
   const ahorroMensual = metas[0]?.ahorroMensual ?? 0;
+  const indiceEnCurso = metas.findIndex((m) => !m.completado);
 
   contenedor.innerHTML = `
     <div class="pantalla">
-      <p class="eyebrow">Metas de ahorro</p>
-      <p class="cifra-media" style="margin-top: 8px;">${formatearMoneda(ahorroMensual)} / mes</p>
-      <p class="texto-tenue" style="margin-top: 4px; font-size: 13px;">
-        Tu ahorro llena primero la meta de arriba; cuando se completa, empieza a llenar la siguiente.
-      </p>
+      <header class="hero">
+        ${barraHero({ titulo: 'Metas de ahorro' })}
+        <p class="hero__etiqueta" style="margin-top: 32px;">Ahorras cada mes</p>
+        ${cifraHero(ahorroMensual)}
+        <p class="hero__sub">Se llena primero la meta de arriba; al completarse, sigue la siguiente.</p>
+        <div class="hero__acciones">
+          <button class="btn-relieve" id="btn-nueva-meta">${ICONOS.mas}Nueva meta</button>
+        </div>
+      </header>
 
-      <div style="margin-top: 24px;">
-        ${metas.map((meta, indice) => tarjetaMeta(meta, indice, metas.length)).join('')}
+      <div class="cuerpo">
+        <div class="seccion"><h3 class="seccion__titulo">En orden de prioridad</h3></div>
+        ${metas.map((meta, indice) => tarjetaMeta(meta, indice, metas.length, indice === indiceEnCurso)).join('')}
       </div>
-
-      <button class="btn btn-fantasma btn-bloque" id="btn-nueva-meta" style="margin-top: 16px;">
-        + Nueva meta
-      </button>
     </div>
   `;
 
@@ -46,29 +51,29 @@ export async function renderMetas(contenedor) {
   });
 }
 
-function tarjetaMeta(meta, indice, total) {
+function tarjetaMeta(meta, indice, total, enCurso) {
   const porcentaje = meta.objetivo > 0 ? Math.min(100, (meta.asignado / meta.objetivo) * 100) : 0;
   const esMovible = !meta.esFondoEmergencia;
 
   return `
-    <div class="tarjeta-clara" style="margin-bottom: 16px;">
-      <div style="display:flex; justify-content:space-between; align-items:baseline;">
-        <span class="eyebrow" style="color:#4d4947;">${meta.esFondoEmergencia ? 'Prioridad 1 · recomendado' : `Prioridad ${indice + 1}`}</span>
-        ${meta.completado ? '<span class="badge badge-verde">Completado</span>' : ''}
+    <div class="${enCurso ? 'tarjeta-negra' : 'tarjeta'}">
+      <div class="tarjeta__cabecera">
+        <span class="eyebrow">${meta.esFondoEmergencia ? 'Prioridad 1 · recomendado' : `Prioridad ${indice + 1}`}${enCurso ? ' · llenándose ahora' : ''}</span>
+        ${meta.completado ? '<span class="badge badge-verde">Completado</span>' : `<span class="eyebrow">${Math.round(porcentaje)}%</span>`}
       </div>
-      <p style="font-size: 20px; margin-top: 4px;">${meta.nombre}</p>
+      <p style="font-size: 18px; margin-top: 4px;">${meta.nombre}</p>
 
-      <div class="barra-progreso" style="margin-top: 12px; background: #d8d5d2;">
-        <div class="barra-progreso__relleno" style="width: ${porcentaje}%;"></div>
+      <div class="tarjeta__cifras">
+        <span class="cifra-media">${formatearMoneda(meta.asignado)}</span>
+        <span class="texto-tenue">de ${formatearMoneda(meta.objetivo)}</span>
       </div>
-      <div style="display:flex; justify-content:space-between; margin-top: 8px; font-family: var(--fuente-mono); font-size: 13px; color:#4d4947;">
-        <span>${formatearMoneda(meta.asignado)}</span>
-        <span>de ${formatearMoneda(meta.objetivo)}</span>
+      <div class="barra-progreso">
+        <div class="barra-progreso__relleno ${meta.completado ? '' : 'es-negro'}" style="width: ${porcentaje}%;"></div>
       </div>
 
       ${
         !meta.completado
-          ? `<p style="margin-top: 8px; color:#101010;">
+          ? `<p class="tarjeta__nota">
               ${meta.mesesEstimados === null ? 'Configura tu ahorro mensual para estimar una fecha.' : meta.mesesEstimados === 0 ? 'Ya está financiada.' : `Faltan ${formatearMoneda(meta.faltante)} · lo completarías en ${meta.mesesEstimados} mes${meta.mesesEstimados === 1 ? '' : 'es'} (${formatearFechaLarga(meta.fechaEstimada)})`}
             </p>`
           : ''
@@ -76,7 +81,7 @@ function tarjetaMeta(meta, indice, total) {
 
       ${
         meta.fechaObjetivoUsuario
-          ? `<p style="margin-top: 4px; font-size: 13px; color:#4d4947;">
+          ? `<p class="tarjeta__nota" style="margin-top: 4px;">
               Tu fecha objetivo: ${formatearFechaLarga(meta.fechaObjetivoUsuario)}
               ${meta.comparacionFecha === 'a-tiempo' ? ' — vas a tiempo ✓' : ''}
               ${meta.comparacionFecha === 'atrasado' ? ' — al ritmo actual llegarías tarde' : ''}
@@ -84,11 +89,15 @@ function tarjetaMeta(meta, indice, total) {
           : ''
       }
 
-      <div style="display:flex; gap:8px; margin-top: 16px;">
-        ${esMovible ? `<button class="btn btn-fantasma" data-editar-meta="${meta.id}" style="color:#101010; border-color:#4d4947;">Editar</button>` : ''}
-        ${esMovible && indice > 0 ? `<button class="btn btn-fantasma" data-mover="${meta.id}" data-direccion="arriba" style="color:#101010; border-color:#4d4947;">▲</button>` : ''}
-        ${esMovible && indice < total - 1 ? `<button class="btn btn-fantasma" data-mover="${meta.id}" data-direccion="abajo" style="color:#101010; border-color:#4d4947;">▼</button>` : ''}
-      </div>
+      ${
+        esMovible
+          ? `<div style="display:flex; gap:8px; margin-top: 14px;">
+              <button class="btn-icono" data-editar-meta="${meta.id}" aria-label="Editar meta">${ICONOS.editar}</button>
+              ${indice > 0 ? `<button class="btn-icono" data-mover="${meta.id}" data-direccion="arriba" aria-label="Subir prioridad">${ICONOS.subir}</button>` : ''}
+              ${indice < total - 1 ? `<button class="btn-icono" data-mover="${meta.id}" data-direccion="abajo" aria-label="Bajar prioridad">${ICONOS.bajar}</button>` : ''}
+            </div>`
+          : ''
+      }
     </div>
   `;
 }
@@ -101,7 +110,7 @@ function abrirFormulario(metaExistente) {
     <div class="panel-hoja">
       <div class="panel-hoja__cabecera">
         <h2>${esEdicion ? 'Editar meta' : 'Nueva meta'}</h2>
-        <button class="btn btn-fantasma" id="btn-cerrar-form" aria-label="Cerrar">✕</button>
+        <button class="btn-icono" id="btn-cerrar-form" aria-label="Cerrar">${ICONOS.cerrar}</button>
       </div>
 
       <form id="form-meta">
@@ -120,7 +129,7 @@ function abrirFormulario(metaExistente) {
           <input type="date" id="campo-fecha" value="${esEdicion && metaExistente.fechaObjetivo ? metaExistente.fechaObjetivo : ''}" />
         </div>
 
-        <button type="submit" class="btn btn-claro btn-grande btn-bloque">Guardar</button>
+        <button type="submit" class="btn btn-principal btn-grande btn-bloque">Guardar</button>
         ${
           esEdicion
             ? `<button type="button" class="btn btn-peligro btn-bloque" id="btn-borrar-meta" style="margin-top: 12px;">Borrar meta</button>`

@@ -1,20 +1,18 @@
 /*
   Estilos base: reset mínimo + reglas generales de toda la app.
-  Nota: usamos la fuente del sistema (system-ui) en vez de descargar
-  "Geist" de internet, para que la app se vea bien incluso sin conexión
-  (recordemos que debe funcionar offline).
+  Nota: usamos la fuente del sistema en vez de descargar una de internet,
+  para que la app se vea bien incluso sin conexión (debe funcionar offline).
 */
 * {
   box-sizing: border-box;
   /* Esta app no tiene NADA que deba moverse de lado a lado — todo es una
      sola columna. "pan-y" deja el scroll vertical normal, pero bloquea
      cualquier arrastre horizontal (y, de paso, también el pellizco y el
-     doble-toque para hacer zoom, igual que "manipulation" pero más estricto).
-     Esto evita que un arrastre diagonal se interprete como gesto horizontal
-     — por ejemplo el de "volver atrás" que tienen Safari y Chrome en el
-     borde de la pantalla. */
+     doble-toque para hacer zoom). Esto evita que un arrastre diagonal se
+     interprete como el gesto de "volver atrás" del navegador. */
   touch-action: pan-y;
   overscroll-behavior-x: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -29,15 +27,14 @@ body {
 }
 
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-hueso);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
   font-family: var(--fuente-texto);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   /* Ojo: a propósito NO lleva "position: fixed" — eso hacía que el teclado
-     del celular (al escribir en nota/fecha) desacomodara todo. Con solo
-     "overflow: hidden" ya alcanza para que el body no scrollee ni rebote. */
+     del celular (al escribir en nota/fecha) desacomodara todo. */
 }
 
 /* #app y #vista arman el "cascarón" fijo de la app: lo único que se mueve
@@ -50,10 +47,13 @@ body {
 
 #vista {
   height: 100%;
-  overflow-x: hidden; /* nunca hacia los lados, pase lo que pase adentro */
+  overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior-y: contain; /* sin rebote elástico al llegar al final */
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+  /* Arriba de todo el fondo es negro (continúa el panel negro) para que la
+     zona del reloj/batería del iPhone no se vea blanca. */
+  background: linear-gradient(var(--color-negro) 0, var(--color-negro) 50vh, var(--color-fondo) 50vh);
 }
 
 button,
@@ -80,37 +80,42 @@ h2,
 h3,
 p {
   margin: 0;
-  /* Factory nunca usa negrita: la jerarquía se logra con tamaño, no con peso */
   font-weight: 400;
 }
 
+h2 {
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+
+/* Cada pantalla = panel negro arriba (.hero) + cuerpo blanco (.cuerpo). */
 .pantalla {
   max-width: 480px;
+  min-height: 100%;
   margin: 0 auto;
-  /* El padding de abajo tiene que ser suficiente para que ningún botón quede
-     tapado por el FAB de registro rápido ni por la barra de navegación,
-     que son elementos fijos y no empujan el contenido normal. */
-  padding: var(--espacio-24) var(--espacio-16) calc(164px + env(safe-area-inset-bottom));
-  animation: entrada-pantalla 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--color-fondo);
+  animation: entrada-pantalla 0.3s var(--curva);
+}
+
+.cuerpo {
+  /* El padding de abajo tiene que ser suficiente para que nada quede tapado
+     por la barra de navegación flotante, que no empuja el contenido. */
+  padding: var(--espacio-24) var(--espacio-16) calc(120px + env(safe-area-inset-bottom));
 }
 
 @keyframes entrada-pantalla {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
+/* Etiqueta pequeña encima de una cifra o sección */
 .eyebrow {
-  font-family: var(--fuente-mono);
-  font-size: 12px;
-  letter-spacing: -0.2px;
-  text-transform: uppercase;
-  color: var(--color-texto-suave);
+  font-size: 13px;
+  color: var(--color-texto-tenue);
 }
 
 .texto-tenue {
@@ -121,20 +126,20 @@ p {
   display: none !important;
 }
 
-/* Transiciones cortas y mecánicas, en línea con la filosofía de movimiento de Factory */
+/* Transiciones cortas y suaves */
 button,
+.btn,
 .tarjeta,
-.tarjeta-oscura,
 .chip-categoria,
 .badge {
-  transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s var(--curva), border-color 0.15s var(--curva), color 0.15s var(--curva),
+    transform 0.12s var(--curva), box-shadow 0.15s var(--curva);
 }
 
-/* Respuesta táctil: un ligero "hundido" al tocar, para que se sienta fluido */
+/* Respuesta táctil: un ligero "hundido" al tocar */
 button:active,
-.chip-categoria:active {
+.btn:active,
+.chip-categoria:active,
+.tarjeta[data-editar-transaccion]:active {
   transform: scale(0.97);
 }

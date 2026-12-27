@@ -1,13 +1,14 @@
 // Pantalla de Historial: todos los gastos registrados, con búsqueda, filtro
 // por categoría/bolsillo y por fecha, y la opción de editar o borrar cada uno.
+import { ICONOS } from '../utilidades/iconos.js';
 import { listarTransacciones, editarTransaccion, borrarTransaccion } from '../datos/transacciones.js';
 import { listarCategorias } from '../datos/categorias.js';
 import { listarBolsillos } from '../datos/bolsillos.js';
-import { formatearMoneda } from '../utilidades/dinero.js';
-import { formatearFechaLarga, hoyISO } from '../utilidades/fechas.js';
+import { hoyISO } from '../utilidades/fechas.js';
 import { refrescar } from '../router.js';
 import { mostrarConfirmacion } from '../componentes/confirmacion.js';
-import { colorParaOrigen } from '../utilidades/colorOrigen.js';
+import { barraHero, circulo, cifraHero } from '../componentes/cabecera.js';
+import { filaMovimiento } from '../componentes/movimiento.js';
 
 let filtros = { busqueda: '', origenId: '', desde: '', hasta: '' };
 
@@ -37,42 +38,71 @@ export async function renderHistorial(contenedor) {
   });
 
   const totalFiltrado = filtradas.reduce((s, t) => s + t.monto, 0);
+  const hayFiltros = filtros.busqueda || filtros.origenId || filtros.desde || filtros.hasta;
+
+  // Si estaba escribiendo en el buscador, después de repintar le devolvemos
+  // el foco para que pueda seguir escribiendo sin volver a tocarlo.
+  const estabaBuscando = document.activeElement?.id === 'input-busqueda';
 
   contenedor.innerHTML = `
     <div class="pantalla">
-      <p class="eyebrow">Historial</p>
+      <header class="hero">
+        ${barraHero({
+          titulo: 'Historial',
+          izquierda: circulo({ icono: 'atras', etiqueta: 'Volver', id: 'btn-volver' }),
+        })}
+        <p class="hero__etiqueta" style="margin-top: 32px;">${hayFiltros ? 'Total filtrado' : 'Total registrado'}</p>
+        ${cifraHero(totalFiltrado)}
+        <p class="hero__sub">${filtradas.length} gasto${filtradas.length === 1 ? '' : 's'}</p>
+      </header>
 
-      <div class="campo" style="margin-top: 16px;">
-        <input type="text" id="input-busqueda" placeholder="Buscar por nota o categoría" value="${filtros.busqueda}" />
-      </div>
-
-      <div class="campo">
-        <select id="select-origen">
-          <option value="">Todas las categorías y bolsillos</option>
-          ${origenes.map((o) => `<option value="${o.id}" ${filtros.origenId === o.id ? 'selected' : ''}>${o.nombre}</option>`).join('')}
-        </select>
-      </div>
-
-      <div style="display:flex; gap:8px;">
-        <div class="campo" style="flex:1;">
-          <label>Desde</label>
-          <input type="date" id="input-desde" value="${filtros.desde}" />
+      <div class="cuerpo">
+        <div class="campo">
+          <input type="text" id="input-busqueda" placeholder="Buscar por nota o categoría" value="${filtros.busqueda}" />
         </div>
-        <div class="campo" style="flex:1;">
-          <label>Hasta</label>
-          <input type="date" id="input-hasta" value="${filtros.hasta}" />
+
+        <div class="campo">
+          <select id="select-origen">
+            <option value="">Todas las categorías y bolsillos</option>
+            ${origenes.map((o) => `<option value="${o.id}" ${filtros.origenId === o.id ? 'selected' : ''}>${o.nombre}</option>`).join('')}
+          </select>
         </div>
+
+        <div style="display:flex; gap:8px;">
+          <div class="campo" style="flex:1; min-width:0;">
+            <label>Desde</label>
+            <input type="date" id="input-desde" value="${filtros.desde}" />
+          </div>
+          <div class="campo" style="flex:1; min-width:0;">
+            <label>Hasta</label>
+            <input type="date" id="input-hasta" value="${filtros.hasta}" />
+          </div>
+        </div>
+
+        <div class="seccion">
+          <h3 class="seccion__titulo">Movimientos</h3>
+          <span class="texto-tenue" style="font-size: 13px;">Toca uno para editarlo</span>
+        </div>
+        ${
+          filtradas.map((t, i) => filaMovimiento(t, nombrePorId.get(t.origenId), { destacada: i === 0 })).join('') ||
+          '<div class="tarjeta texto-tenue">No hay gastos con estos filtros.</div>'
+        }
       </div>
-
-      <p class="texto-tenue" style="margin-bottom: 12px;">
-        ${filtradas.length} gasto${filtradas.length === 1 ? '' : 's'} · total ${formatearMoneda(totalFiltrado)}
-      </p>
-
-      ${filtradas.map((t) => filaTransaccion(t, nombrePorId.get(t.origenId))).join('') || '<p class="texto-tenue">No hay gastos con estos filtros.</p>'}
     </div>
   `;
 
-  contenedor.querySelector('#input-busqueda').addEventListener('input', (e) => {
+  const inputBusqueda = contenedor.querySelector('#input-busqueda');
+  if (estabaBuscando) {
+    inputBusqueda.focus();
+    inputBusqueda.setSelectionRange(inputBusqueda.value.length, inputBusqueda.value.length);
+  }
+
+  contenedor.querySelector('#btn-volver').addEventListener('click', () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.hash = '';
+  });
+
+  inputBusqueda.addEventListener('input', (e) => {
     filtros.busqueda = e.target.value;
     renderHistorial(contenedor);
   });
@@ -97,22 +127,6 @@ export async function renderHistorial(contenedor) {
   });
 }
 
-function filaTransaccion(t, nombreOrigen) {
-  const color = colorParaOrigen(t.origenId);
-  return `
-    <div class="tarjeta-oscura" data-editar-transaccion="${t.id}" style="cursor:pointer; --color-identidad: ${color};">
-      <div style="display:flex; justify-content:space-between;">
-        <span class="nombre-con-color"><span class="punto-identidad"></span>${nombreOrigen || 'Categoría eliminada'}</span>
-        <span style="font-family: var(--fuente-mono);">${formatearMoneda(t.monto)}</span>
-      </div>
-      <div style="display:flex; justify-content:space-between; margin-top: 6px;" class="texto-tenue">
-        <span style="font-size: 13px;">${t.nota || 'Sin nota'}</span>
-        <span class="eyebrow">${formatearFechaLarga(t.fecha)}</span>
-      </div>
-    </div>
-  `;
-}
-
 function abrirFormularioEdicion(transaccion, origenes) {
   const fondo = document.createElement('div');
   fondo.className = 'panel-fondo';
@@ -120,7 +134,7 @@ function abrirFormularioEdicion(transaccion, origenes) {
     <div class="panel-hoja">
       <div class="panel-hoja__cabecera">
         <h2>Editar gasto</h2>
-        <button class="btn btn-fantasma" id="btn-cerrar-form" aria-label="Cerrar">✕</button>
+        <button class="btn-icono" id="btn-cerrar-form" aria-label="Cerrar">${ICONOS.cerrar}</button>
       </div>
 
       <form id="form-transaccion">
@@ -146,7 +160,7 @@ function abrirFormularioEdicion(transaccion, origenes) {
           <input type="text" id="campo-nota" maxlength="80" value="${transaccion.nota || ''}" />
         </div>
 
-        <button type="submit" class="btn btn-claro btn-grande btn-bloque">Guardar</button>
+        <button type="submit" class="btn btn-principal btn-grande btn-bloque">Guardar</button>
         <button type="button" class="btn btn-peligro btn-bloque" id="btn-borrar-transaccion" style="margin-top: 12px;">Borrar gasto</button>
       </form>
     </div>
