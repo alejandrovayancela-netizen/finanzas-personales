@@ -7,7 +7,7 @@ import { crearMeta, editarMeta, borrarMeta, moverMeta } from '../datos/metas.js'
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { formatearFechaLarga } from '../utilidades/fechas.js';
 import { refrescar } from '../router.js';
-import { barraHero, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, panelPrincipal } from '../componentes/cabecera.js';
 import { ICONOS } from '../utilidades/iconos.js';
 
 export async function renderMetas(contenedor) {
@@ -19,9 +19,8 @@ export async function renderMetas(contenedor) {
     <div class="pantalla">
       <header class="hero">
         ${barraHero({ titulo: 'Metas de ahorro' })}
-        <p class="hero__etiqueta" style="margin-top: 32px;">Ahorras cada mes</p>
-        ${cifraHero(ahorroMensual)}
-        <p class="hero__sub">Se llena primero la meta de arriba; al completarse, sigue la siguiente.</p>
+        ${panelPrincipal({ icono: 'ahorro', etiqueta: 'Ahorras cada mes', monto: ahorroMensual })}
+        <p class="hero__sub" style="margin: 12px 4px 0; font-size: 14px;">Se llena primero la meta de arriba; al completarse, sigue la siguiente.</p>
         <div class="hero__acciones">
           <button class="btn-relieve" id="btn-nueva-meta">${ICONOS.mas}Nueva meta</button>
         </div>
@@ -56,19 +55,19 @@ function tarjetaMeta(meta, indice, total, enCurso) {
   const esMovible = !meta.esFondoEmergencia;
 
   return `
-    <div class="${enCurso ? 'tarjeta-negra' : 'tarjeta'}">
+    <div class="${enCurso ? 'tarjeta-destacada' : 'tarjeta'}">
       <div class="tarjeta__cabecera">
         <span class="eyebrow">${meta.esFondoEmergencia ? 'Prioridad 1 · recomendado' : `Prioridad ${indice + 1}`}${enCurso ? ' · llenándose ahora' : ''}</span>
         ${meta.completado ? '<span class="badge badge-verde">Completado</span>' : `<span class="eyebrow">${Math.round(porcentaje)}%</span>`}
       </div>
-      <p style="font-size: 18px; margin-top: 4px;">${meta.nombre}</p>
+      <p style="font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-top: 4px;">${meta.nombre}</p>
 
       <div class="tarjeta__cifras">
         <span class="cifra-media">${formatearMoneda(meta.asignado)}</span>
         <span class="texto-tenue">de ${formatearMoneda(meta.objetivo)}</span>
       </div>
       <div class="barra-progreso">
-        <div class="barra-progreso__relleno ${meta.completado ? '' : 'es-negro'}" style="width: ${porcentaje}%;"></div>
+        <div class="barra-progreso__relleno ${meta.completado ? '' : 'es-acento'}" style="width: ${porcentaje}%;"></div>
       </div>
 
       ${

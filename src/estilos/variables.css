@@ -1,39 +1,41 @@
 /*
-  Tokens del sistema de diseño "Billetera".
-  Inspirado en apps de billetera premium: un panel negro arriba con la cifra
-  principal, y un cuerpo blanco con filas redondeadas tipo "pastilla".
+  Tokens del sistema de diseño "Ámbar".
+  Fondo negro total con un resplandor cálido (café/ámbar) arriba, tarjetas
+  de vidrio oscuro, títulos y cifras en negrita, y un solo acento naranja.
   Si algún día quieres cambiar un color, este es el único lugar donde hay
   que tocarlo.
 */
 :root {
-  /* Panel negro de arriba (el "hero") */
-  --color-negro: #0b0b0b; /* fondo del panel superior, botones principales */
-  --color-negro-2: #1c1c1c; /* final del degradado del panel */
-  --color-negro-suave: #2a2a2a; /* botones sobre el panel negro */
-  --color-sobre-negro: #f5f5f5; /* texto principal sobre negro */
-  --color-sobre-negro-tenue: #8d8d8d; /* texto secundario sobre negro */
-  --borde-sobre-negro: rgba(255, 255, 255, 0.12);
+  /* Fondo */
+  --color-fondo: #000000; /* fondo de toda la app */
+  --color-brillo: #5a2810; /* resplandor café de arriba */
+  --color-brillo-2: #2a1208; /* transición del resplandor al negro */
 
-  /* Cuerpo blanco */
-  --color-fondo: #ffffff; /* fondo de toda la app */
-  --color-fila: #f3f3f3; /* filas/tarjetas grises */
-  --color-fila-activa: #e9e9e9; /* fila al tocarla */
-  --color-pista: #e6e6e6; /* barras de progreso vacías */
-  --color-linea: #ececec; /* líneas divisorias finas */
-  --color-texto: #111111; /* texto principal */
-  --color-texto-tenue: #8a8a8a; /* texto secundario */
-  --color-texto-suave: #5c5c5c; /* texto intermedio */
+  /* Superficies */
+  --color-superficie: #161616; /* listas agrupadas, tarjetas */
+  --color-superficie-2: #1f1f1f; /* tarjetas al tocarlas, campos */
+  --color-vidrio: rgba(255, 255, 255, 0.07); /* tarjetas sobre el resplandor */
+  --borde-vidrio: rgba(255, 255, 255, 0.08);
+  --color-linea: rgba(255, 255, 255, 0.08); /* divisores de lista */
+  --color-pista: rgba(255, 255, 255, 0.1); /* barras de progreso vacías */
+
+  /* Texto */
+  --color-texto: #ffffff;
+  --color-texto-suave: #c7c7cc;
+  --color-texto-tenue: #8e8e93;
+
+  /* Acento */
+  --color-acento: #ff6a1a; /* naranja: puntos, avisos, "hoy" */
 
   /* Semáforo: solo para estados, nunca decoración */
-  --color-verde: #1f9d55;
-  --color-verde-fondo: #e7f6ed;
-  --color-naranja: #e8620f;
-  --color-naranja-fondo: #fff1e7;
-  --color-rojo: #e0393e;
-  --color-rojo-fondo: #fdecec;
+  --color-verde: #34c759;
+  --color-verde-fondo: rgba(52, 199, 89, 0.14);
+  --color-naranja: #ff9f0a;
+  --color-naranja-fondo: rgba(255, 159, 10, 0.14);
+  --color-rojo: #ff453a;
+  --color-rojo-fondo: rgba(255, 69, 58, 0.14);
 
-  /* Tipografía: la del sistema (funciona sin internet). Las cifras grandes
-     van en peso fino (300), como en la referencia. */
+  /* Tipografía: la del sistema (funciona sin internet). En iPhone es SF Pro. */
   --fuente-texto: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
   --fuente-cifras: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
 
@@ -42,20 +44,14 @@
   --espacio-16: 16px;
   --espacio-24: 24px;
   --espacio-32: 32px;
-  --espacio-40: 40px;
-  --espacio-56: 56px;
-  --espacio-96: 96px;
 
-  /* Bordes: todo bien redondeado */
-  --radio-boton: 999px; /* botones = pastillas */
-  --radio-campo: 16px;
-  --radio-tarjeta: 22px;
+  /* Bordes */
+  --radio-boton: 999px;
+  --radio-campo: 14px;
+  --radio-tarjeta: 24px;
   --radio-panel: 32px;
-  --radio-hero: 40px;
 
-  /* Sombras suaves (para la barra flotante y botones con relieve) */
-  --sombra-flotante: 0 12px 32px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
-  --sombra-relieve: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.45);
+  --sombra-flotante: 0 12px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
 
   --curva: cubic-bezier(0.4, 0, 0.2, 1);
 }

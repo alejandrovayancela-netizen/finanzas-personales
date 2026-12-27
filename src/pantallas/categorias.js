@@ -9,7 +9,7 @@ import {
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { refrescar } from '../router.js';
 import { colorParaOrigen } from '../utilidades/colorOrigen.js';
-import { barraHero, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, panelPrincipal } from '../componentes/cabecera.js';
 import { ICONOS } from '../utilidades/iconos.js';
 
 let contenedorActual = null;
@@ -26,9 +26,11 @@ export async function renderCategorias(contenedor) {
     <div class="pantalla">
       <header class="hero">
         ${barraHero({ titulo: 'Categorías' })}
-        <p class="hero__etiqueta" style="margin-top: 32px;">Esenciales al mes</p>
-        ${cifraHero(totalMensual)}
-        <p class="hero__sub">${fijas} fija${fijas === 1 ? '' : 's'} · ${variables} variable${variables === 1 ? '' : 's'}</p>
+        ${panelPrincipal({
+          etiqueta: 'Esenciales al mes',
+          monto: totalMensual,
+          secundario: { icono: 'categorias', etiqueta: 'Tus categorías', valor: `${fijas} fija${fijas === 1 ? '' : 's'} · ${variables} variable${variables === 1 ? '' : 's'}` },
+        })}
         <div class="hero__acciones">
           <button class="btn-relieve" id="btn-nueva-categoria">${ICONOS.mas}Nueva categoría</button>
         </div>
@@ -39,7 +41,7 @@ export async function renderCategorias(contenedor) {
           <h3 class="seccion__titulo">Tus categorías</h3>
           <span class="texto-tenue" style="font-size: 13px;">Toca una para editarla</span>
         </div>
-        ${categorias.map(filaCategoria).join('') || '<div class="tarjeta texto-tenue">Todavía no tienes categorías.</div>'}
+        ${categorias.length ? `<div class="lista">${categorias.map(filaCategoria).join('')}</div>` : '<div class="tarjeta texto-tenue">Todavía no tienes categorías.</div>'}
       </div>
     </div>
   `;
@@ -55,7 +57,7 @@ export async function renderCategorias(contenedor) {
 
 function filaCategoria(categoria) {
   return `
-    <div class="tarjeta movimiento" data-editar="${categoria.id}" style="cursor:pointer; --color-identidad: ${colorParaOrigen(categoria.id)};">
+    <div class="fila-lista movimiento" data-editar="${categoria.id}" style="cursor:pointer; --color-identidad: ${colorParaOrigen(categoria.id)};">
       <span class="avatar">${categoria.nombre.trim().charAt(0).toUpperCase()}</span>
       <div class="movimiento__texto">
         <p class="movimiento__titulo">${categoria.nombre}</p>

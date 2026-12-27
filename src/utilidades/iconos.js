@@ -21,3 +21,11 @@ export const ICONOS = {
   billetera: trazo('<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/>'),
   repetir: trazo('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>'),
 };
+
+// Íconos extra del diseño "Ámbar"
+Object.assign(ICONOS, {
+  calendario: trazo('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>'),
+  derecha: trazo('<path d="m9 5 7 7-7 7"/>'),
+  usuario: trazo('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+  ahorro: trazo('<path d="M5 11a7 6 0 0 1 13-2h1.5v3.5L18 14a7 6 0 0 1-3 2.6V19h-3v-1.5h-2V19H7v-2.8A6 6 0 0 1 5 11z"/><circle cx="15" cy="10.5" r=".8" fill="currentColor"/>'),
+});

@@ -12,7 +12,7 @@ import { mostrarConfirmacion } from '../componentes/confirmacion.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { refrescar } from '../router.js';
-import { barraHero, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, panelPrincipal } from '../componentes/cabecera.js';
 
 export async function renderConfiguracion(contenedor) {
   const [config, bolsillos, esenciales, enModoSeguimiento] = await Promise.all([
@@ -30,9 +30,12 @@ export async function renderConfiguracion(contenedor) {
     <div class="pantalla">
       <header class="hero">
         ${barraHero({ titulo: 'Ajustes' })}
-        <p class="hero__etiqueta" style="margin-top: 32px;">Ingreso mensual</p>
-        ${cifraHero(config.ingresoMensual)}
-        <p class="hero__sub">Cobras alrededor del día ${config.diaCobroEsperado}</p>
+        ${panelPrincipal({
+          icono: 'billetera',
+          etiqueta: 'Ingreso mensual',
+          monto: config.ingresoMensual,
+          secundario: { icono: 'calendario', etiqueta: 'Día de cobro', valor: `Alrededor del ${config.diaCobroEsperado}` },
+        })}
         <div class="hero__cuadros">
           <div class="cuadro">
             <p class="cuadro__etiqueta">Repartido</p>

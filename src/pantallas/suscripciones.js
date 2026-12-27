@@ -6,7 +6,7 @@ import { obtenerConfiguracion, guardarConfiguracion } from '../datos/configuraci
 import { obtenerInfoCiclo } from '../logica/motorPresupuesto.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { colorParaOrigen } from '../utilidades/colorOrigen.js';
-import { barraHero, circuloVolver, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, circuloVolver, panelPrincipal } from '../componentes/cabecera.js';
 
 export async function renderSuscripciones(contenedor) {
   const [categorias, , infoCiclo] = await Promise.all([
@@ -22,9 +22,8 @@ export async function renderSuscripciones(contenedor) {
     <div class="pantalla">
       <header class="hero">
         ${barraHero({ titulo: 'Suscripciones', izquierda: circuloVolver('#/resumen') })}
-        <p class="hero__etiqueta" style="margin-top: 32px;">Pagas en fijos cada mes</p>
-        ${cifraHero(totalFijas)}
-        <p class="hero__sub" style="max-width: 300px; margin: 6px auto 0;">
+        ${panelPrincipal({ icono: 'repetir', etiqueta: 'Pagas en fijos cada mes', monto: totalFijas })}
+        <p class="hero__sub" style="margin: 12px 4px 0; font-size: 14px;">
           ¿Lo usaste este mes? ¿Te ayuda a ganar dinero o a mejorar? Si no, bórralo de una vez.
         </p>
       </header>

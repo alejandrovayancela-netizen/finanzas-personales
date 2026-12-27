@@ -10,7 +10,7 @@ import { obtenerConfiguracion } from '../datos/configuracion.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { hoyISO } from '../utilidades/fechas.js';
 import { colorParaOrigen } from '../utilidades/colorOrigen.js';
-import { barraHero, circulo, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, circulo, panelPrincipal } from '../componentes/cabecera.js';
 
 let vistaActual = 'mes'; // 'semana' | 'mes'
 
@@ -24,8 +24,8 @@ export async function renderResumen(contenedor) {
       <div class="pantalla">
         <header class="hero">
           ${barraHero({ titulo: 'Resumen', derecha: circuloHistorial() })}
-          <p class="hero__etiqueta" style="margin-top: 32px;">Modo seguimiento</p>
-          <p class="hero__sub" style="max-width: 300px; margin: 8px auto 0;">
+          <p class="estado" style="margin-top: 24px;">Modo seguimiento</p>
+          <p class="hero__sub" style="margin: 8px 2px 0;">
             Confirma tu primer día de cobro desde "Hoy" para empezar a ver tu resumen semanal y mensual.
           </p>
           <div class="hero__acciones">
@@ -48,9 +48,11 @@ export async function renderResumen(contenedor) {
           <button data-vista="semana" class="${vistaActual === 'semana' ? 'activo' : ''}">Esta semana</button>
           <button data-vista="mes" class="${vistaActual === 'mes' ? 'activo' : ''}">Este mes</button>
         </div>
-        <p class="hero__etiqueta">${datos.etiqueta}</p>
-        ${cifraHero(datos.gastado)}
-        <p class="hero__sub">de ${formatearMoneda(datos.presupuestado)} presupuestados</p>
+        ${panelPrincipal({
+          etiqueta: datos.etiqueta,
+          monto: datos.gastado,
+          secundario: { icono: 'billetera', etiqueta: 'Presupuestado', valor: formatearMoneda(datos.presupuestado) },
+        })}
         <div class="hero__cuadros">
           <div class="cuadro">
             <p class="cuadro__etiqueta">${datos.presupuestado - datos.gastado >= 0 ? 'Te queda' : 'Te pasaste por'}</p>
@@ -87,7 +89,7 @@ async function datosVistaSemana(infoCiclo) {
     presupuestado: filas.reduce((s, f) => s + f.presupuesto, 0),
     html: `
       <div class="seccion">
-        <h3 class="seccion__titulo">Presupuestado vs. gastado</h3>
+        <h3 class="seccion__titulo">Por categoría</h3>
       </div>
       ${filas.map((f) => barraPresupuesto(f.id, f.nombre, f.presupuesto, f.gastado)).join('')}
     `,
@@ -110,13 +112,13 @@ async function datosVistaMes(infoCiclo) {
     gastado: filas.reduce((s, f) => s + f.real, 0),
     presupuestado: filas.reduce((s, f) => s + f.presupuestado, 0),
     html: `
-      <div class="tarjeta-negra">
+      <div class="tarjeta-destacada">
         <p class="eyebrow">Tu consejo de este mes</p>
         <p style="margin-top: 6px; font-size: 15px;">${consejo}</p>
       </div>
 
       <div class="seccion">
-        <h3 class="seccion__titulo">Presupuestado vs. real</h3>
+        <h3 class="seccion__titulo">Por categoría</h3>
         <span class="texto-tenue" style="font-size: 13px;">mayor sobregasto primero</span>
       </div>
       ${filas.map((f) => barraPresupuesto(f.id, f.nombre, f.presupuestado, f.real)).join('')}
@@ -160,7 +162,7 @@ function bloqueComparacionMesAnterior(filas) {
   if (conAnterior.length === 0) return '';
 
   return `
-    <div class="seccion"><h3 class="seccion__titulo">Comparado con el mes anterior</h3></div>
+    <div class="seccion"><h3 class="seccion__titulo">Vs. mes anterior</h3></div>
     <div class="dumbbell-leyenda">
       <span><span class="punto punto--anterior"></span>Mes anterior</span>
       <span><span class="punto punto--actual"></span>Este mes</span>

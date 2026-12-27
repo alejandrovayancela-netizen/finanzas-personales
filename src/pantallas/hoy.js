@@ -1,15 +1,15 @@
-// Pantalla principal: "Hoy". Arriba, el panel negro con lo gastado en el
-// período (la cifra grande). Abajo, en el cuerpo blanco: avisos, alertas,
-// los últimos movimientos, el semáforo semanal de cada categoría variable y
-// de Gustos, y los totales simples de lo demás (fijas, Imprevistos, Reserva,
-// Ahorro).
+// Pantalla principal: "Hoy". Arriba, la tarjeta de vidrio con lo gastado en
+// el período y la tarjeta lateral con tus categorías activas. Abajo: avisos,
+// alertas, el carrusel "Esta semana" (semáforo de cada categoría variable y
+// de Gustos), los últimos movimientos, los fijos del mes, los bolsillos y
+// el ahorro.
 import { calcularResumenOrigenes } from '../logica/resumenPeriodo.js';
 import { obtenerConfiguracion } from '../datos/configuracion.js';
 import { listarTransacciones } from '../datos/transacciones.js';
 import { obtenerEstadoCompleto, obtenerSobrantesPendientes, resolverSobrante } from '../logica/motorPresupuesto.js';
 import { abrirChecklistCobro } from '../componentes/checklistCobro.js';
 import { abrirRegistroRapido } from '../componentes/registro.js';
-import { barraHero, circulo, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, circulo, panelPrincipal } from '../componentes/cabecera.js';
 import { filaMovimiento } from '../componentes/movimiento.js';
 import { formatearMoneda } from '../utilidades/dinero.js';
 import { colorParaOrigen } from '../utilidades/colorOrigen.js';
@@ -26,87 +26,88 @@ export async function renderHoy(contenedor) {
     listarTransacciones(),
   ]);
 
-  const gastadoPorId = new Map(
-    [...resumen.categorias, ...resumen.bolsillos].map((o) => [o.id, o.gastado])
-  );
-  const nombrePorId = new Map(
-    [...resumen.categorias, ...resumen.bolsillos].map((o) => [o.id, o.nombre])
-  );
+  const todos = [...resumen.categorias, ...resumen.bolsillos];
+  const gastadoPorId = new Map(todos.map((o) => [o.id, o.gastado]));
+  const nombrePorId = new Map(todos.map((o) => [o.id, o.nombre]));
 
-  const totalGastado = resumen.categorias.reduce((s, c) => s + c.gastado, 0) + resumen.bolsillos.reduce((s, b) => s + b.gastado, 0);
+  const totalGastado = todos.reduce((s, o) => s + o.gastado, 0);
   const sobrantesPendientes = estadoCompleto.enModoSeguimiento ? [] : await obtenerSobrantesPendientes();
   const alertasActivas = estadoCompleto.conSemaforo.filter((e) => e.estado !== 'verde');
   const ahorro = resumen.bolsillos.find((b) => b.id === 'ahorro');
-  const ultimos = transacciones.slice(0, 3);
+  const ultimos = transacciones.slice(0, 5);
+  const seguimiento = estadoCompleto.enModoSeguimiento;
+
+  // Carrusel "Esta semana": con semáforo si ya hay ciclo; si no, las variables simples.
+  const tarjetasSemana = seguimiento
+    ? resumen.categorias.filter((c) => c.tipoGasto === 'variable').map(tarjetaSimple)
+    : estadoCompleto.conSemaforo.map(tarjetaSemaforo);
+
+  const fijas = seguimiento
+    ? resumen.categorias.filter((c) => c.tipoGasto === 'fija')
+    : estadoCompleto.sinSemaforo.categoriasFijas;
+
+  const otrosBolsillos = seguimiento
+    ? resumen.bolsillos.filter((b) => b.id !== 'ahorro')
+    : estadoCompleto.sinSemaforo.otrosBolsillos.filter((b) => b.id !== "ahorro").map((b) => ({ ...b, gastado: gastadoPorId.get(b.id) || 0 }));
 
   contenedor.innerHTML = `
     <div class="pantalla">
       <header class="hero">
         ${barraHero({
-          titulo: 'Mis Finanzas',
+          titulo: 'Hoy',
           derecha: circulo({ icono: 'historial', etiqueta: 'Historial de gastos', href: '#/historial' }),
         })}
 
-        <p class="hero__pildora">${ICONOS.abajo.replace('<svg', '<svg width="12" height="12"')}${fechaDeHoy()}</p>
-        <p class="hero__etiqueta">Gastado este período</p>
-        ${cifraHero(totalGastado)}
-        <p class="hero__sub">de ${formatearMoneda(config.ingresoMensual)} de ingreso mensual</p>
-
-        <div class="hero__acciones">
-          <a class="btn-relieve" href="#/historial">${ICONOS.subir}<span class="separador"></span>${ICONOS.bajar}</a>
-          <button class="btn-relieve btn-relieve--circulo" id="btn-hero-registrar" aria-label="Registrar gasto">${ICONOS.mas}</button>
-        </div>
-
-        <div class="hero__cuadros">
-          ${cuadroCiclo(estadoCompleto)}
-          <a class="cuadro" href="#/metas">
-            <p class="cuadro__etiqueta">Ahorro acumulado</p>
-            <p class="cuadro__valor">${formatearMoneda(ahorro?.saldoAcumulado || 0)}</p>
+        <div class="hero__grid">
+          ${panelPrincipal({
+            etiqueta: 'Gastado este período',
+            monto: totalGastado,
+            secundario: { icono: 'billetera', etiqueta: 'Ingreso del mes', valor: formatearMoneda(config.ingresoMensual) },
+          })}
+          <a class="cuadro" href="#/categorias">
+            ${racimo(todos.filter((o) => o.id !== 'ahorro'))}
+            <p class="cuadro__grande">${todos.length}<small>activas</small></p>
           </a>
         </div>
 
-        <a class="hero__enlace" href="#/resumen">Ver resumen del mes</a>
+        <div class="hero__acciones">
+          <button class="btn-relieve" id="btn-hero-registrar">${ICONOS.mas}Registrar gasto</button>
+        </div>
       </header>
 
       <div class="cuerpo">
-        ${estadoCompleto.enModoSeguimiento ? bloqueModoSeguimiento() : ''}
-        ${!estadoCompleto.enModoSeguimiento && esUltimaSemana(estadoCompleto.infoCiclo) ? bloqueProximoCobro() : ''}
+        ${seguimiento ? bloqueModoSeguimiento() : ''}
+        ${!seguimiento && esUltimaSemana(estadoCompleto.infoCiclo) ? bloqueProximoCobro() : ''}
 
         ${alertasActivas.length > 0 ? `<div class="seccion"><h3 class="seccion__titulo">Alertas</h3></div>${alertasActivas.map(bloqueAlerta).join('')}` : ''}
 
         ${sobrantesPendientes.map(bloqueSobrante).join('')}
 
         <div class="seccion">
-          <h3 class="seccion__titulo">Movimientos</h3>
+          <h3 class="seccion__titulo">Esta semana</h3>
+          ${seguimiento ? '' : `<span class="seccion__enlace">Semana ${estadoCompleto.infoCiclo.semanaActual.numero} de ${estadoCompleto.infoCiclo.semanas.length}</span>`}
+        </div>
+        <div class="carrusel">${tarjetasSemana.join('')}</div>
+
+        <div class="seccion">
+          <a class="seccion__titulo" href="#/historial">Movimientos ${ICONOS.derecha}</a>
           <a class="seccion__enlace" href="#/historial">Ver todo</a>
         </div>
         ${
           ultimos.length > 0
-            ? ultimos.map((t, i) => filaMovimiento(t, nombrePorId.get(t.origenId), { destacada: i === 0 })).join('')
+            ? `<div class="lista">${ultimos.map((t) => filaMovimiento(t, nombrePorId.get(t.origenId))).join('')}</div>`
             : '<div class="tarjeta texto-tenue">Todavía no registras gastos. Toca el botón + para empezar.</div>'
         }
 
-        <div class="seccion"><h3 class="seccion__titulo">Esenciales</h3></div>
         ${
-          estadoCompleto.enModoSeguimiento
-            ? resumen.categorias.map(filaSimple).join('')
-            : [
-                ...estadoCompleto.conSemaforo
-                  .filter((e) => e.tipo === 'categoria')
-                  .map((e) => filaConSemaforo(e, gastadoPorId.get(e.id))),
-                ...estadoCompleto.sinSemaforo.categoriasFijas.map((c) => filaFija(c, gastadoPorId.get(c.id) || 0)),
-              ].join('')
+          fijas.length > 0
+            ? `<div class="seccion"><h3 class="seccion__titulo">Fijos del mes</h3></div>
+               <div class="lista">${fijas.map((c) => filaFija(c, gastadoPorId.get(c.id) || 0)).join('')}</div>`
+            : ''
         }
 
-        <div class="seccion"><h3 class="seccion__titulo">Otros bolsillos</h3></div>
-        ${
-          estadoCompleto.enModoSeguimiento
-            ? resumen.bolsillos.filter((b) => b.id !== 'ahorro').map(filaSimple).join('')
-            : [
-                estadoCompleto.conSemaforo.filter((e) => e.tipo === 'bolsillo').map((e) => filaConSemaforo(e, gastadoPorId.get(e.id))),
-                estadoCompleto.sinSemaforo.otrosBolsillos.map((b) => filaSimple({ ...b, gastado: gastadoPorId.get(b.id) || 0 })),
-              ].flat().join('')
-        }
+        <div class="seccion"><h3 class="seccion__titulo">Bolsillos</h3></div>
+        <div class="lista">${otrosBolsillos.map(filaBolsillo).join('')}</div>
 
         <div class="seccion"><h3 class="seccion__titulo">Ahorro</h3></div>
         ${bloqueAhorro(ahorro)}
@@ -117,25 +118,20 @@ export async function renderHoy(contenedor) {
   wireEventos(contenedor, sobrantesPendientes);
 }
 
-/** Ej: "sábado, 27 de diciembre" */
-function fechaDeHoy() {
-  return new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
-function cuadroCiclo(estadoCompleto) {
-  if (estadoCompleto.enModoSeguimiento) {
-    return `
-      <div class="cuadro">
-        <p class="cuadro__etiqueta">Ciclo</p>
-        <p class="cuadro__valor">Sin cobro aún</p>
-      </div>
-    `;
-  }
-  const { semanaActual, semanas } = estadoCompleto.infoCiclo;
+/** Círculos de colores amontonados (uno por categoría), como el racimo de logos. */
+const POSICIONES_RACIMO = [
+  [22, 0], [56, 4], [0, 28], [34, 32], [66, 40], [8, 58], [44, 62],
+];
+function racimo(origenes) {
   return `
-    <div class="cuadro">
-      <p class="cuadro__etiqueta">Semana del ciclo</p>
-      <p class="cuadro__valor">${semanaActual.numero} de ${semanas.length}</p>
+    <div class="racimo" aria-hidden="true">
+      ${origenes
+        .slice(0, POSICIONES_RACIMO.length)
+        .map((o, i) => {
+          const [x, y] = POSICIONES_RACIMO[i];
+          return `<span class="avatar" style="left:${x}%; top:${y}px; --color-identidad:${colorParaOrigen(o.id)};">${o.nombre.trim().charAt(0).toUpperCase()}</span>`;
+        })
+        .join('')}
     </div>
   `;
 }
@@ -146,9 +142,9 @@ function esUltimaSemana(infoCiclo) {
 
 function bloqueModoSeguimiento() {
   return `
-    <div class="tarjeta-negra" style="margin-bottom: 10px;">
-      <p class="eyebrow">Modo seguimiento</p>
-      <p style="margin-top: 6px; font-size: 15px;">
+    <div class="tarjeta-destacada" style="margin-top: 8px;">
+      <p class="estado">Modo seguimiento</p>
+      <p style="margin-top: 8px; font-size: 15px; color: var(--color-texto-suave);">
         Todavía no confirmas tu día de cobro. Sigue registrando tus gastos con normalidad:
         cuando te paguen, toca el botón de abajo y ahí arranca tu presupuesto semanal completo.
       </p>
@@ -159,9 +155,9 @@ function bloqueModoSeguimiento() {
 
 function bloqueProximoCobro() {
   return `
-    <div class="tarjeta-negra" style="margin-bottom: 10px;">
-      <p class="eyebrow">¿Ya cobraste?</p>
-      <p style="margin-top: 6px; font-size: 15px;">
+    <div class="tarjeta-destacada" style="margin-top: 8px;">
+      <p class="estado">¿Ya cobraste?</p>
+      <p style="margin-top: 8px; font-size: 15px; color: var(--color-texto-suave);">
         Estás en la última semana de tu ciclo. En cuanto te paguen, toca aquí para separar tu
         plata y arrancar el nuevo ciclo.
       </p>
@@ -194,83 +190,99 @@ function bloqueSobrante(sobrante) {
 }
 
 const NOMBRE_ESTADO = { amarillo: 'Atención', rojo: 'Cuidado', pasado: 'Excedido', verde: 'Vas bien' };
-const CLASE_BADGE = { amarillo: 'badge-amarillo', rojo: 'badge-rojo', pasado: 'badge-rojo', verde: 'badge-verde' };
-const CLASE_BARRA = { amarillo: 'es-amarillo', rojo: 'es-rojo', pasado: 'es-rojo', verde: '' };
+const CLASE_ESTADO = { amarillo: 'estado-amarillo', rojo: 'estado-rojo', pasado: 'estado-rojo', verde: 'estado-verde' };
+const CLASE_BARRA = { amarillo: 'es-amarillo', rojo: 'es-rojo', pasado: 'es-rojo', verde: 'es-identidad' };
 
-function filaConSemaforo(estado, gastadoTotalCiclo) {
+function inicial(nombre) {
+  return nombre.trim().charAt(0).toUpperCase();
+}
+
+function tarjetaSemaforo(estado) {
   const porcentaje = estado.presupuesto > 0 ? Math.min(100, (estado.gastado / estado.presupuesto) * 100) : 100;
   const etiquetaPeriodo = estado.periodo === 'semana' ? 'esta semana' : 'este mes';
-  const color = colorParaOrigen(estado.id);
-  // El color de identidad solo manda cuando vas bien (verde); si hay alerta,
-  // manda el color de alerta — eso es información de seguridad, no de marca.
-  const claseBarra = estado.estado === 'verde' ? 'es-identidad' : CLASE_BARRA[estado.estado];
   return `
-    <div class="tarjeta" style="--color-identidad: ${color};">
-      <div class="tarjeta__cabecera">
-        <span class="nombre-con-color"><span class="punto-identidad"></span>${estado.nombre}</span>
-        <span class="badge ${CLASE_BADGE[estado.estado]}">${NOMBRE_ESTADO[estado.estado]}</span>
+    <div class="tarjeta-carrusel" style="--color-identidad: ${colorParaOrigen(estado.id)};">
+      <div class="tarjeta-carrusel__arriba">
+        <span class="avatar">${inicial(estado.nombre)}</span>
+        <span class="estado ${CLASE_ESTADO[estado.estado]}">${NOMBRE_ESTADO[estado.estado]}</span>
       </div>
-      <div class="tarjeta__cifras">
-        <span class="cifra-media">${formatearMoneda(estado.gastado)}</span>
-        <span class="texto-tenue">de ${formatearMoneda(estado.presupuesto)} ${etiquetaPeriodo}</span>
+      <div>
+        <p class="tarjeta-carrusel__nombre">${estado.nombre}</p>
+        <p class="tarjeta-carrusel__detalle">${formatearMoneda(estado.gastado)} de ${formatearMoneda(estado.presupuesto)} ${etiquetaPeriodo}</p>
+        <div class="barra-progreso">
+          <div class="barra-progreso__relleno ${CLASE_BARRA[estado.estado]}" style="width: ${porcentaje}%;"></div>
+        </div>
       </div>
-      <div class="barra-progreso">
-        <div class="barra-progreso__relleno ${claseBarra}" style="width: ${porcentaje}%;"></div>
+    </div>
+  `;
+}
+
+function tarjetaSimple(origen) {
+  const porcentaje = origen.monto > 0 ? Math.min(100, (origen.gastado / origen.monto) * 100) : 0;
+  return `
+    <div class="tarjeta-carrusel" style="--color-identidad: ${colorParaOrigen(origen.id)};">
+      <div class="tarjeta-carrusel__arriba">
+        <span class="avatar">${inicial(origen.nombre)}</span>
+        <span class="estado" style="color: var(--color-texto-suave);">Variable</span>
       </div>
-      ${gastadoTotalCiclo !== undefined ? `<p class="tarjeta__nota">En total este mes: ${formatearMoneda(gastadoTotalCiclo)}</p>` : ''}
+      <div>
+        <p class="tarjeta-carrusel__nombre">${origen.nombre}</p>
+        <p class="tarjeta-carrusel__detalle">${formatearMoneda(origen.gastado)} de ${formatearMoneda(origen.monto)} al mes</p>
+        <div class="barra-progreso">
+          <div class="barra-progreso__relleno es-identidad" style="width: ${porcentaje}%;"></div>
+        </div>
+      </div>
     </div>
   `;
 }
 
 function filaFija(categoria, gastado) {
   const pagado = gastado > 0;
-  const color = colorParaOrigen(categoria.id);
   return `
-    <div class="tarjeta" style="--color-identidad: ${color};">
-      <div class="tarjeta__cabecera">
-        <span class="nombre-con-color"><span class="punto-identidad"></span>${categoria.nombre}</span>
-        <span class="badge ${pagado ? 'badge-verde' : 'badge-gris'}">${pagado ? 'Pagado' : 'Pendiente'}</span>
+    <div class="fila-lista movimiento" style="--color-identidad: ${colorParaOrigen(categoria.id)};">
+      <span class="avatar">${inicial(categoria.nombre)}</span>
+      <div class="movimiento__texto">
+        <p class="movimiento__titulo">${categoria.nombre}</p>
+        <p class="movimiento__detalle" style="color: ${pagado ? 'var(--color-verde)' : 'var(--color-acento)'};">
+          ${pagado ? 'Pagado este mes' : 'Pendiente de pago'}
+        </p>
       </div>
-      <div class="tarjeta__cifras">
-        <span class="cifra-media">${formatearMoneda(categoria.monto)}</span>
-        <span class="texto-tenue">fijo al mes</span>
+      <div class="movimiento__lado">
+        <p class="movimiento__monto">${formatearMoneda(categoria.monto)}</p>
+        <p class="movimiento__detalle">Mensual ${ICONOS.repetir}</p>
       </div>
-      ${pagado ? '' : `<p class="tarjeta__nota">Regístralo con el botón + cuando lo pagues.</p>`}
     </div>
   `;
 }
 
-function filaSimple(origen) {
-  const porcentaje = origen.monto > 0 ? Math.min(100, (origen.gastado / origen.monto) * 100) : 0;
-  const etiquetaTipo = origen.tipoGasto === 'fija' ? 'Fija' : origen.tipoGasto === 'variable' ? 'Variable' : '';
-  const color = colorParaOrigen(origen.id);
+function filaBolsillo(bolsillo) {
+  const detalle = bolsillo.acumula
+    ? `Colchón: ${formatearMoneda(bolsillo.saldoAcumulado || 0)}`
+    : 'No se acumula';
   return `
-    <div class="tarjeta" style="--color-identidad: ${color};">
-      <div class="tarjeta__cabecera">
-        <span class="nombre-con-color"><span class="punto-identidad"></span>${origen.nombre}</span>
-        ${etiquetaTipo ? `<span class="badge badge-gris badge-sin-punto">${etiquetaTipo}</span>` : ''}
+    <div class="fila-lista movimiento" style="--color-identidad: ${colorParaOrigen(bolsillo.id)};">
+      <span class="avatar">${inicial(bolsillo.nombre)}</span>
+      <div class="movimiento__texto">
+        <p class="movimiento__titulo">${bolsillo.nombre}</p>
+        <p class="movimiento__detalle">${detalle}</p>
       </div>
-      <div class="tarjeta__cifras">
-        <span class="cifra-media">${formatearMoneda(origen.gastado)}</span>
-        <span class="texto-tenue">de ${formatearMoneda(origen.monto)}</span>
+      <div class="movimiento__lado">
+        <p class="movimiento__monto">${formatearMoneda(bolsillo.gastado || 0)}</p>
+        <p class="movimiento__detalle">de ${formatearMoneda(bolsillo.monto)}</p>
       </div>
-      <div class="barra-progreso">
-        <div class="barra-progreso__relleno es-identidad" style="width: ${porcentaje}%;"></div>
-      </div>
-      ${origen.acumula ? `<p class="tarjeta__nota">Colchón acumulado: ${formatearMoneda(origen.saldoAcumulado)}</p>` : ''}
     </div>
   `;
 }
 
 function bloqueAhorro(ahorro) {
   return `
-    <div class="tarjeta-negra">
+    <div class="tarjeta-destacada">
       <div class="tarjeta__cabecera">
-        <span style="font-size: 15px;">Ahorro protegido</span>
+        <span class="estado estado-verde">Protegido</span>
         <span class="texto-tenue" style="font-size: 14px;">${formatearMoneda(ahorro.monto)} / mes</span>
       </div>
-      <p class="cifra-grande" style="margin-top: 10px;">${formatearMoneda(ahorro.saldoAcumulado || 0)}</p>
-      <p class="tarjeta__nota texto-tenue">
+      <p class="cifra-grande" style="margin-top: 14px;">${formatearMoneda(ahorro.saldoAcumulado || 0)}</p>
+      <p class="tarjeta__nota">
         Este dinero no se gasta directo. Se separa el día de cobro y se guarda para tu fondo
         de emergencia y tus metas.
       </p>

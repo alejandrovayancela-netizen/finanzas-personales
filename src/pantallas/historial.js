@@ -7,7 +7,7 @@ import { listarBolsillos } from '../datos/bolsillos.js';
 import { hoyISO } from '../utilidades/fechas.js';
 import { refrescar } from '../router.js';
 import { mostrarConfirmacion } from '../componentes/confirmacion.js';
-import { barraHero, circulo, cifraHero } from '../componentes/cabecera.js';
+import { barraHero, circulo, panelPrincipal } from '../componentes/cabecera.js';
 import { filaMovimiento } from '../componentes/movimiento.js';
 
 let filtros = { busqueda: '', origenId: '', desde: '', hasta: '' };
@@ -49,11 +49,13 @@ export async function renderHistorial(contenedor) {
       <header class="hero">
         ${barraHero({
           titulo: 'Historial',
-          izquierda: circulo({ icono: 'atras', etiqueta: 'Volver', id: 'btn-volver' }),
+          izquierda: circulo({ icono: 'atras', etiqueta: 'Volver', id: 'btn-volver', extraClase: 'circulo--volver' }),
         })}
-        <p class="hero__etiqueta" style="margin-top: 32px;">${hayFiltros ? 'Total filtrado' : 'Total registrado'}</p>
-        ${cifraHero(totalFiltrado)}
-        <p class="hero__sub">${filtradas.length} gasto${filtradas.length === 1 ? '' : 's'}</p>
+        ${panelPrincipal({
+          etiqueta: hayFiltros ? 'Total filtrado' : 'Total registrado',
+          monto: totalFiltrado,
+          secundario: { icono: 'historial', etiqueta: 'Cantidad', valor: `${filtradas.length} gasto${filtradas.length === 1 ? '' : 's'}` },
+        })}
       </header>
 
       <div class="cuerpo">
@@ -84,7 +86,7 @@ export async function renderHistorial(contenedor) {
           <span class="texto-tenue" style="font-size: 13px;">Toca uno para editarlo</span>
         </div>
         ${
-          filtradas.map((t, i) => filaMovimiento(t, nombrePorId.get(t.origenId), { destacada: i === 0 })).join('') ||
+          (filtradas.length ? `<div class="lista">${filtradas.map((t) => filaMovimiento(t, nombrePorId.get(t.origenId))).join('')}</div>` : '') ||
           '<div class="tarjeta texto-tenue">No hay gastos con estos filtros.</div>'
         }
       </div>
